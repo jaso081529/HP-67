@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HP67 Finanzamt Modul</title>
+  <meta name="theme-color" content="#0f1720">
+  <link rel="stylesheet" href="styles.css?v=headless-20260624">
+  <link rel="stylesheet" href="../hp67-suite-theme.css?v=theme-20260624">
+  <link rel="stylesheet" href="../hp67-data-tools.css?v=data-tools-20260627">
+</head>
+<body>
+  <div class="tax-app">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">HP67 Zusatzmodul</p>
+        <h1>Finanzamt & Steuerzentrale</h1>
+        <p class="hero-text">ELSTER-Vorbereitung, Finanzamt-Checklisten, Jahresübersicht, Belegstatus und lokale Steuerdaten in einem Modul.</p>
+      </div>
+      <div class="hero-badges">
+        <span class="badge">Offline lokal</span>
+        <span class="badge">KU § 19</span>
+        <span class="badge">GitHub Pages ready</span>
+      </div>
+    </header>
+
+    <nav class="tab-bar" aria-label="Finanzamt Modul Bereiche">
+      <button class="tab active" data-tab="dashboard" type="button">Übersicht</button>
+      <button class="tab" data-tab="booking" type="button">Buchung</button>
+      <button class="tab" data-tab="records" type="button">Liste</button>
+      <button class="tab" data-tab="exports" type="button">Exporte</button>
+      <button class="tab" data-tab="elster" type="button">ELSTER</button>
+      <button class="tab" data-tab="docs" type="button">Dokumente</button>
+      <button class="tab" data-tab="settings" type="button">Einstellungen</button>
+    </nav>
+
+    <main class="view-stack">
+      <section class="view active" data-view="dashboard">
+        <div class="grid metrics-grid">
+          <article class="metric-card income">
+            <span>Einnahmen</span>
+            <strong id="metricIncome">0,00 €</strong>
+            <small id="metricIncomeCount">0 Einträge</small>
+          </article>
+          <article class="metric-card expense">
+            <span>Ausgaben</span>
+            <strong id="metricExpense">0,00 €</strong>
+            <small id="metricExpenseCount">0 Einträge</small>
+          </article>
+          <article class="metric-card profit">
+            <span>Gewinn</span>
+            <strong id="metricProfit">0,00 €</strong>
+            <small>Einnahmen minus Ausgaben</small>
+          </article>
+          <article class="metric-card neutral">
+            <span>Fehlende Belege</span>
+            <strong id="metricMissing">0</strong>
+            <small id="metricMissingAmount">0,00 € offen</small>
+          </article>
+        </div>
+
+        <div class="grid dashboard-grid">
+          <article class="panel span-8">
+            <div class="panel-head">
+              <div>
+                <h2>Jahresstatus</h2>
+                <p>Dein aktives Steuerjahr wird in den Einstellungen festgelegt.</p>
+              </div>
+            </div>
+            <div class="status-layout">
+              <div class="status-box" id="kurStatusBox">
+                <h3>Kleinunternehmer-Check</h3>
+                <p id="kurStatusText">Noch keine Daten vorhanden.</p>
+              </div>
+              <div class="status-box alt">
+                <h3>Steuer-Hinweis</h3>
+                <p id="taxSummaryText">Noch keine Summen für die EUER erstellt.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel span-4">
+            <div class="panel-head">
+              <div>
+                <h2>Schnellzugriff</h2>
+                <p>Die wichtigsten Schritte direkt im Blick.</p>
+              </div>
+            </div>
+            <div class="quick-list">
+              <button class="action-chip" data-jump="booking" type="button">Neue Buchung anlegen</button>
+              <button class="action-chip" data-jump="exports" type="button">EUER CSV exportieren</button>
+              <button class="action-chip" data-jump="elster" type="button">ELSTER Check durchgehen</button>
+              <button class="action-chip" data-jump="docs" type="button">PDFs und Vorlagen öffnen</button>
+            </div>
+          </article>
+
+          <article class="panel span-12">
+            <div class="panel-head">
+              <div>
+                <h2>Monatsübersicht</h2>
+                <p>Alle Werte basieren auf den Einträgen des aktiven Steuerjahrs.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Monat</th>
+                    <th>Einnahmen</th>
+                    <th>Ausgaben</th>
+                    <th>Gewinn</th>
+                  </tr>
+                </thead>
+                <tbody id="monthlyTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" data-view="booking">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 id="formTitle">Neue Steuerbuchung</h2>
+              <p>Aus beiden Vorlagen kombiniert: saubere Buchungen, Belegstatus, EUER-Kategorien und lokale Backups.</p>
+            </div>
+            <button class="secondary-button hidden" id="cancelEditButton" type="button">Bearbeiten abbrechen</button>
+          </div>
+
+          <form id="bookingForm" class="form-grid">
+            <div class="field">
+              <label for="entryDate">Datum</label>
+              <input id="entryDate" type="date" required>
+            </div>
+            <div class="field">
+              <label for="entryType">Art</label>
+              <select id="entryType" required>
+                <option value="income">Einnahme</option>
+                <option value="expense">Ausgabe</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="entryAmount">Betrag brutto</label>
+              <input id="entryAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" required>
+            </div>
+            <div class="field">
+              <label for="entryBusinessPct">Betrieblicher Anteil in %</label>
+              <input id="entryBusinessPct" type="number" inputmode="decimal" min="0" max="100" step="1" value="100">
+            </div>
+            <div class="field">
+              <label for="entryChannel">Kanal / Zahlung</label>
+              <select id="entryChannel"></select>
+            </div>
+            <div class="field">
+              <label for="entryCategory">Kategorie</label>
+              <select id="entryCategory" required></select>
+            </div>
+            <div class="field">
+              <label for="entryInvoiceNo">Beleg- oder Rechnungsnummer</label>
+              <input id="entryInvoiceNo" type="text" placeholder="z.B. HP67-2026-001">
+            </div>
+            <div class="field">
+              <label for="entryParty">Kunde / Lieferant</label>
+              <input id="entryParty" type="text" placeholder="Name, Shop oder Lieferant">
+            </div>
+            <div class="field">
+              <label for="entryReceiptFile">Belegdatei optional</label>
+              <input id="entryReceiptFile" type="file" accept="image/*,.pdf">
+            </div>
+            <div class="field">
+              <label for="entryReceiptLabel">Belegname / Referenz</label>
+              <input id="entryReceiptLabel" type="text" placeholder="wird automatisch vorgeschlagen">
+            </div>
+            <div class="field full">
+              <label for="entryDescription">Beschreibung</label>
+              <input id="entryDescription" type="text" placeholder="z.B. Shopify Verkauf, Materialeinkauf, Verpackung" required>
+            </div>
+            <div class="field full">
+              <label for="entryNote">Notiz</label>
+              <textarea id="entryNote" placeholder="Optional: Zusatzinfos für ELSTER oder deine Ablage"></textarea>
+            </div>
+            <div class="field full">
+              <label class="toggle">
+                <input id="entryHasReceipt" type="checkbox">
+                <span>Beleg vorhanden</span>
+              </label>
+            </div>
+            <div class="field full">
+              <div class="receipt-hint">
+                <strong>Vorgeschlagener Belegname:</strong>
+                <span id="receiptSuggestion">-</span>
+              </div>
+            </div>
+            <div class="field full form-actions">
+              <button class="primary-button" type="submit">Buchung speichern</button>
+              <button class="secondary-button" id="clearFormButton" type="button">Felder leeren</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="view" data-view="records">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Buchungsliste</h2>
+              <p id="recordsInfo">Noch keine Einträge für das aktuelle Steuerjahr.</p>
+            </div>
+            <div class="head-actions">
+              <button class="secondary-button" id="loadDemoButton" type="button">Demo-Daten laden</button>
+              <button class="secondary-button" id="markMissingButton" type="button">Fehlende Belege filtern</button>
+            </div>
+          </div>
+          <div class="filters">
+            <div class="field">
+              <label for="filterSearch">Suche</label>
+              <input id="filterSearch" type="search" placeholder="Beschreibung, Partei, Nummer, Notiz">
+            </div>
+            <div class="field">
+              <label for="filterMonth">Monat</label>
+              <input id="filterMonth" type="month">
+            </div>
+            <div class="field">
+              <label for="filterType">Art</label>
+              <select id="filterType">
+                <option value="all">Alle</option>
+                <option value="income">Einnahmen</option>
+                <option value="expense">Ausgaben</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filterReceipt">Belegstatus</label>
+              <select id="filterReceipt">
+                <option value="all">Alle</option>
+                <option value="has">Mit Beleg</option>
+                <option value="missing">Ohne Beleg</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Datum</th>
+                  <th>Art</th>
+                  <th>Betrag</th>
+                  <th>Anteil</th>
+                  <th>Kanal</th>
+                  <th>Kategorie</th>
+                  <th>Partei</th>
+                  <th>Beleg</th>
+                  <th>Aktion</th>
+                </tr>
+              </thead>
+              <tbody id="recordsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-view="exports">
+        <div class="grid">
+          <article class="panel span-6">
+            <div class="panel-head">
+              <div>
+                <h2>CSV & JSON</h2>
+                <p>Alles lokal, ohne Server und für GitHub Pages geeignet.</p>
+              </div>
+            </div>
+            <div class="stack-actions">
+              <button class="primary-button" id="exportBookingsCsvButton" type="button">CSV alle Buchungen</button>
+              <button class="primary-button" id="exportEuerCsvButton" type="button">CSV Jahresübersicht / EUER</button>
+              <button class="primary-button" id="exportMissingCsvButton" type="button">CSV fehlende Belege</button>
+              <button class="secondary-button" id="exportJsonButton" type="button">JSON Backup exportieren</button>
+              <label class="import-button">
+                <span>JSON Backup importieren</span>
+                <input id="importJsonInput" type="file" accept=".json,application/json">
+              </label>
+            </div>
+          </article>
+
+          <article class="panel span-6">
+            <div class="panel-head">
+              <div>
+                <h2>EUER Vorschau</h2>
+                <p>Bruttowerte für Kleinunternehmer aus deinen Einträgen.</p>
+              </div>
+            </div>
+            <div class="summary-lines">
+              <div><span>Betriebseinnahmen</span><strong id="euerIncome">0,00 €</strong></div>
+              <div><span>Betriebsausgaben</span><strong id="euerExpense">0,00 €</strong></div>
+              <div><span>Gewinn / Verlust</span><strong id="euerProfit">0,00 €</strong></div>
+            </div>
+            <div class="hint-box">
+              Die App sendet nichts ans Finanzamt. Sie bereitet nur deine Zahlen, Checklisten und Beleglisten für ELSTER vor.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" data-view="elster">
+        <div class="grid">
+          <article class="panel span-7">
+            <div class="panel-head">
+              <div>
+                <h2>ELSTER Ablauf</h2>
+                <p>Aus beiden Finanzamt-Apps zu einem klaren Ablauf zusammengezogen.</p>
+              </div>
+            </div>
+            <ol class="steps">
+              <li>ELSTER Konto und Zertifikat rechtzeitig bereithalten.</li>
+              <li>Nur echte Geschäftsbuchungen für HooDPlaka67 erfassen.</li>
+              <li>Belege prüfen und fehlende Nachweise über Eigenbeleg dokumentieren.</li>
+              <li>CSV Jahresübersicht exportieren und Werte in Anlage EUER übertragen.</li>
+              <li>Anlage G und Einkommensteuer mit den finalen Summen fertig machen.</li>
+              <li>Übermittlungsprotokoll speichern und Belege lokal sichern.</li>
+            </ol>
+          </article>
+
+          <article class="panel span-5">
+            <div class="panel-head">
+              <div>
+                <h2>Fristen & Hinweise</h2>
+                <p>Diese Angaben stammen aus deinen gelieferten Vorlagen.</p>
+              </div>
+            </div>
+            <div class="hint-box strong">
+              Steuerjahr 2025: Abgabe ohne Steuerberater bis 31.07.2026.
+            </div>
+            <div class="hint-box">
+              Kleinunternehmer § 19: Keine Umsatzsteuer ausweisen, Einnahmen und Ausgaben brutto führen.
+            </div>
+          </article>
+
+          <article class="panel span-12">
+            <div class="panel-head">
+              <div>
+                <h2>Checkliste</h2>
+                <p>Dein Fortschritt wird lokal gespeichert.</p>
+              </div>
+            </div>
+            <div id="checklistBox" class="checklist-box"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" data-view="docs">
+        <div class="grid">
+          <article class="panel span-6">
+            <div class="panel-head">
+              <div>
+                <h2>PDFs & Downloads</h2>
+                <p>Die gelieferten Dateien sind direkt im Modul verlinkt.</p>
+              </div>
+            </div>
+            <div class="stack-actions">
+              <a class="secondary-button anchor-button" href="Finanzamt_HooDPlaka67_PRO_Wichtige_Infos_2Seiten.pdf" target="_blank" rel="noopener noreferrer">PDF Wichtige Infos öffnen</a>
+              <a class="secondary-button anchor-button" href="Finanzamt_Kurzcheck_2_Seiten_HooDPlaka67.pdf" target="_blank" rel="noopener noreferrer">PDF Kurzcheck öffnen</a>
+              <a class="secondary-button anchor-button" href="ELSTER_Schritt_fuer_Schritt.txt" target="_blank" rel="noopener noreferrer">TXT ELSTER Schritt für Schritt</a>
+              <a class="secondary-button anchor-button" href="Nicht_reinfallen_Checkliste.txt" target="_blank" rel="noopener noreferrer">TXT Nicht-reinfallen Checkliste</a>
+              <a class="secondary-button anchor-button" href="Quellen_und_Pflichten.txt" target="_blank" rel="noopener noreferrer">TXT Quellen und Pflichten</a>
+              <a class="secondary-button anchor-button" href="Eigenbeleg_Vorlage.txt" target="_blank" rel="noopener noreferrer">TXT Eigenbeleg Vorlage</a>
+            </div>
+          </article>
+
+          <article class="panel span-6">
+            <div class="panel-head">
+              <div>
+                <h2>Vorlagen-Inhalte</h2>
+                <p>Direkt lesbar ohne separate App.</p>
+              </div>
+            </div>
+            <label for="docSelect">Vorlage auswählen</label>
+            <select id="docSelect"></select>
+            <textarea id="docContent" class="doc-viewer" readonly></textarea>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" data-view="settings">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Einstellungen</h2>
+              <p>Alle Angaben bleiben nur auf deinem Gerät im Browser gespeichert.</p>
+            </div>
+          </div>
+          <form id="settingsForm" class="form-grid">
+            <div class="field">
+              <label for="settingYear">Steuerjahr</label>
+              <input id="settingYear" type="text" inputmode="numeric" maxlength="4">
+            </div>
+            <div class="field">
+              <label for="settingBusiness">Betrieb</label>
+              <input id="settingBusiness" type="text">
+            </div>
+            <div class="field">
+              <label for="settingOwner">Inhaber</label>
+              <input id="settingOwner" type="text">
+            </div>
+            <div class="field">
+              <label for="settingTaxOffice">Finanzamt</label>
+              <input id="settingTaxOffice" type="text">
+            </div>
+            <div class="field">
+              <label for="settingTaxNo">Steuernummer</label>
+              <input id="settingTaxNo" type="text">
+            </div>
+            <div class="field">
+              <label for="settingTaxId">Steuer-ID</label>
+              <input id="settingTaxId" type="text">
+            </div>
+            <div class="field full">
+              <label for="settingNote">Hinweis</label>
+              <textarea id="settingNote"></textarea>
+            </div>
+            <div class="field full form-actions">
+              <button class="primary-button" type="submit">Einstellungen speichern</button>
+              <button class="danger-button" id="resetModuleButton" type="button">Moduldaten zurücksetzen</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="modal">
+    <div class="modal-box">
+      <h3 id="modalTitle">Hinweis</h3>
+      <p id="modalText"></p>
+      <div class="modal-actions">
+        <button class="primary-button" id="modalCloseButton" type="button">Schliessen</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+  <script src="../hp67-data-tools.js?v=data-tools-20260627"></script>
+</body>
+</html>

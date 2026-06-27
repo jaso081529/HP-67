@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HooDPlaka67 Rechnungen</title>
+  <link rel="stylesheet" href="styles.css?v=headless-20260624">
+  <link rel="stylesheet" href="../hp67-suite-theme.css?v=theme-20260624">
+  <link rel="stylesheet" href="../hp67-data-tools.css?v=data-tools-20260627">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">HP</div>
+        <div>
+          <h1>Rechnungen</h1>
+          <p>Direkt in der Suite schreiben, Kunden und Produkte verknüpfen.</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="whatsappCurrentBtn" type="button">WhatsApp</button>
+        <button id="syncBtn" type="button">Sync</button>
+        <button id="newBtn" type="button">Neu</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-view="editor" type="button">Rechnung</button>
+      <button class="tab" data-view="preview" type="button">Live Ansicht</button>
+      <button class="tab" data-view="customers" type="button">Kunden</button>
+      <button class="tab" data-view="overview" type="button">Übersichten</button>
+      <button class="tab" data-view="settings" type="button">Daten</button>
+    </nav>
+
+    <main>
+      <section class="view active" id="editorView">
+        <div class="grid editor-grid">
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Rechnungsdaten</h2>
+                <p>Alle Zahlungsarten, Kunden und Vorlagen an einem Ort.</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <label>Vorlage
+                <select id="templateSelect"></select>
+              </label>
+              <label>Rechnungstyp
+                <select id="docType">
+                  <option>Rechnung</option>
+                  <option>Angebot</option>
+                  <option>Quittung</option>
+                  <option>Proforma-Rechnung</option>
+                </select>
+              </label>
+              <label>Rechnungsnummer
+                <input id="invoiceNo">
+              </label>
+              <label>Datum
+                <input id="invoiceDate" type="date">
+              </label>
+              <label>Leistungsdatum
+                <input id="serviceDate" type="date">
+              </label>
+              <label>Fällig am
+                <input id="dueDate" type="date">
+              </label>
+              <label>Zahlungsart
+                <select id="paymentMethod"></select>
+              </label>
+              <label>Status
+                <select id="paymentStatus">
+                  <option>Offen</option>
+                  <option>Angezahlt</option>
+                  <option>Bezahlt</option>
+                  <option>Storniert</option>
+                </select>
+              </label>
+              <label>Kundentyp
+                <select id="customerType">
+                  <option>Privatkunde</option>
+                  <option>Gewerbekunde</option>
+                  <option>Verein</option>
+                  <option>Oeffentliche Stelle</option>
+                </select>
+              </label>
+              <label>Rabatt
+                <input id="discount" type="number" min="0" step="0.01" value="0">
+              </label>
+              <label class="wide">Kunde aus Liste
+                <select id="customerSelect"></select>
+              </label>
+              <label class="wide">Bestellung / Auftrag vom Kunden
+                <select id="customerOrderSelect"></select>
+              </label>
+              <label class="wide">WhatsApp Vorlage
+                <select id="messageTemplate">
+                  <option value="invoice">Rechnung / Zahlungsinfo senden</option>
+                  <option value="offer">Angebot bestätigen lassen</option>
+                  <option value="reminder">Freundliche Zahlungserinnerung</option>
+                  <option value="done">Fertigen Auftrag melden</option>
+                  <option value="approval">Freigabe / Daten prüfen lassen</option>
+                </select>
+              </label>
+              <label>Kundenname
+                <input id="customerName" placeholder="Name / Firma">
+              </label>
+              <label>Kontakt
+                <input id="customerContact" placeholder="Telefon, Insta, Mail">
+              </label>
+              <label class="wide">Adresse
+                <textarea id="customerAddress" placeholder="Straße, PLZ Ort"></textarea>
+              </label>
+              <label class="wide">Hinweis / Zahlungstext
+                <textarea id="invoiceNote"></textarea>
+              </label>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Positionen</h2>
+                <p>Produktpreise aus der Produktliste und Auftragstemplates nutzbar.</p>
+              </div>
+            </div>
+            <div class="add-line">
+              <select id="productSelect"></select>
+              <button id="addProductBtn" type="button">+ Produkt</button>
+            </div>
+            <div class="line-table" id="lineItems"></div>
+            <div class="totals">
+              <div><span>Zwischensumme</span><strong id="subtotalText">0,00 €</strong></div>
+              <div><span>Rabatt</span><strong id="discountText">0,00 €</strong></div>
+              <div><span>Gesamt</span><strong id="totalText">0,00 €</strong></div>
+            </div>
+            <div class="button-row">
+              <button id="saveInvoiceBtn" type="button">Speichern</button>
+              <button id="duplicateInvoiceBtn" type="button">Duplizieren</button>
+              <button id="printBtn" type="button">Drucken / PDF</button>
+              <button id="htmlBtn" type="button">HTML Export</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="previewView">
+        <div class="preview-tools">
+          <button class="template-chip" data-template="classic" type="button">Klassisch</button>
+          <button class="template-chip" data-template="compact" type="button">Kompakt</button>
+          <button class="template-chip" data-template="merch" type="button">Merch</button>
+        </div>
+        <article class="paper" id="invoicePreview"></article>
+      </section>
+
+      <section class="view" id="customersView">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Kunden</h2>
+              <p>Kommt aus dem Auftragsmodul und kann hier weiter gepflegt werden.</p>
+            </div>
+            <button id="addCustomerBtn" type="button">+ Kunde</button>
+          </div>
+        <div class="cards" id="customerCards"></div>
+        </div>
+      </section>
+
+      <section class="view" id="overviewView">
+        <div class="grid stats-grid">
+          <article class="stat"><span>Rechnungen</span><strong id="statCount">0</strong></article>
+          <article class="stat"><span>Offen</span><strong id="statOpen">0,00 €</strong></article>
+          <article class="stat"><span>Bezahlt</span><strong id="statPaid">0,00 €</strong></article>
+          <article class="stat"><span>Ø Rechnung</span><strong id="statAvg">0,00 €</strong></article>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Rechnungsliste</h2>
+              <p>Bearbeiten, duplizieren, drucken und als Buchhaltung exportieren.</p>
+            </div>
+          </div>
+          <div class="invoice-list" id="invoiceList"></div>
+        </div>
+        <div class="grid editor-grid overview-extra">
+          <article class="panel">
+            <div class="panel-head"><div><h2>Rechnungscheck</h2><p>Pflichtfelder, Nummern, Leistungsdaten und Kleinunternehmer-Hinweise.</p></div></div>
+            <div class="check-list" id="invoiceCheckList"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div><h2>Änderungsprotokoll</h2><p>Letzte Speicher-, Status- und Buchungsaktionen.</p></div></div>
+            <div class="audit-list" id="invoiceAuditList"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="settingsView">
+        <div class="grid editor-grid">
+          <article class="panel">
+            <h2>Firmendaten</h2>
+            <div class="form-grid">
+              <label>Firma<input id="companyName"></label>
+              <label>Website<input id="companyWebsite"></label>
+              <label class="wide">Adresse<textarea id="companyAddress"></textarea></label>
+              <label class="wide">Bank / PayPal<textarea id="companyBank"></textarea></label>
+              <label>Steuernummer / USt-ID<input id="taxNumber"></label>
+              <label>Steuerhinweis<input id="taxId"></label>
+              <label>E-Rechnungs-Empfang<input id="invoiceEmail" type="email" placeholder="rechnung@beispiel.de"></label>
+              <label>Nächste Nummer<input id="nextNo" type="number" min="1" step="1"></label>
+            </div>
+            <div class="button-row">
+              <button id="saveSettingsBtn" type="button">Firmendaten speichern</button>
+              <button id="exportJsonBtn" type="button">Backup JSON</button>
+              <label class="import-btn">Backup importieren<input id="importJson" type="file" accept=".json,application/json"></label>
+            </div>
+          </article>
+          <article class="panel">
+            <h2>Verknüpfung</h2>
+            <div class="link-grid">
+              <div><span>Aufträge</span><strong id="linkOrders">0</strong></div>
+              <div><span>Kunden</span><strong id="linkCustomers">0</strong></div>
+              <div><span>Produkte</span><strong id="linkProducts">0</strong></div>
+              <div><span>Templates</span><strong id="linkTemplates">0</strong></div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog id="customerDialog">
+    <div class="dialog-box">
+      <h3>Kunde bearbeiten</h3>
+      <label>Name<input id="editCustomerName"></label>
+      <label>Kontakt<input id="editCustomerContact"></label>
+      <label>Adresse<textarea id="editCustomerAddress"></textarea></label>
+      <div class="button-row">
+        <button id="saveCustomerBtn" type="button">Speichern</button>
+        <button id="closeCustomerBtn" type="button">Schliessen</button>
+      </div>
+    </div>
+  </dialog>
+  <script src="app.js"></script>
+  <script src="../hp67-data-tools.js?v=data-tools-20260627"></script>
+</body>
+</html>

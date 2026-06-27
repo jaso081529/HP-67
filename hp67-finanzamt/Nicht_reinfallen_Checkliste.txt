@@ -1,0 +1,11 @@
+Nicht-reinfallen-Checkliste
+
+[ ] Keine Umsatzsteuer auf Rechnungen ausweisen, wenn §19 Kleinunternehmerregelung genutzt wird.
+[ ] Nur echte betriebliche Einnahmen/Ausgaben erfassen.
+[ ] Private Verkäufe sauber getrennt halten.
+[ ] Eigenbelege nur für echte Ausgaben nutzen, wenn der Originalbeleg fehlt.
+[ ] Shopify, PayPal, TikTok Shop, Bank und Bar getrennt exportieren/ablegen.
+[ ] Gebühren von Plattformen separat erfassen.
+[ ] Thermobelege sofort scannen.
+[ ] ELSTER-Protokoll nach Abgabe speichern.
+[ ] Frist und ggf. Fristverlängerung im Blick behalten.

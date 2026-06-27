@@ -1,0 +1,322 @@
+/* HooDPlaka67 shared module theme */
+:root {
+  --hp-bg: #0d0d12;
+  --hp-bg-2: #12121a;
+  --hp-panel: #171722;
+  --hp-panel-2: #20202d;
+  --hp-field: #0f1018;
+  --hp-text: #f8fafc;
+  --hp-muted: #a7a9b7;
+  --hp-line: rgba(255, 255, 255, 0.12);
+  --hp-line-2: #313143;
+  --hp-red: #e50914;
+  --hp-red-2: #b40710;
+  --hp-yellow: #ffd400;
+  --hp-green: #2ed573;
+  --hp-blue: #4dabf7;
+  --hp-radius: 8px;
+  --hp-shadow: 0 16px 42px rgba(0, 0, 0, 0.28);
+}
+
+html,
+body {
+  background:
+    linear-gradient(135deg, rgba(229, 9, 20, 0.16), transparent 34%),
+    linear-gradient(180deg, #15151d 0%, var(--hp-bg) 100%) !important;
+  color: var(--hp-text) !important;
+}
+
+body {
+  color-scheme: dark;
+}
+
+button,
+.btn,
+.tab,
+.icon-btn,
+.template-chip {
+  border-radius: var(--hp-radius) !important;
+}
+
+input,
+select,
+textarea {
+  background: var(--hp-field) !important;
+  border-color: var(--hp-line-2) !important;
+  color: var(--hp-text) !important;
+  border-radius: var(--hp-radius) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: rgba(248, 250, 252, 0.42) !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--hp-red) !important;
+  box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.2) !important;
+}
+
+label,
+.muted,
+.brand p,
+.panel-head p,
+.hero-text,
+.card span,
+.customer-card span,
+.invoice-card span,
+.stat span,
+.stats span,
+.metric-card span,
+.pill,
+.chip,
+.line,
+.booking-note {
+  color: var(--hp-muted) !important;
+}
+
+.app,
+.tax-app {
+  color: var(--hp-text) !important;
+}
+
+.hero,
+.top,
+.topbar,
+.toolbar,
+.tabs,
+.tab-bar,
+.panel,
+.card,
+.stat,
+.stats article,
+.metric-card,
+.report-card,
+.booking-item,
+.quick-btn,
+.help-card,
+.customer-card,
+.invoice-card,
+.preview,
+.table-wrap,
+.modal,
+.dialog-box,
+.totals,
+.link-grid div,
+.link-item {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.014)),
+    var(--hp-panel) !important;
+  border-color: var(--hp-line) !important;
+  box-shadow: var(--hp-shadow) !important;
+  color: var(--hp-text) !important;
+}
+
+.panel,
+.card,
+.stat,
+.stats article,
+.metric-card,
+.report-card,
+.booking-item,
+.quick-btn,
+.help-card,
+.customer-card,
+.invoice-card,
+.preview,
+.table-wrap,
+.modal,
+.dialog-box,
+.totals,
+.link-grid div,
+.link-item {
+  border-radius: var(--hp-radius) !important;
+}
+
+.hero,
+.top,
+.topbar,
+.toolbar,
+.tabs,
+.tab-bar {
+  border-radius: var(--hp-radius) !important;
+}
+
+.logo,
+.mark,
+.brand-mark {
+  background: var(--hp-red) !important;
+  border: 2px solid var(--hp-yellow) !important;
+  color: #fff !important;
+  border-radius: var(--hp-radius) !important;
+}
+
+button,
+.btn,
+.top-actions button,
+.actions button,
+.button-row button,
+.preview-tools button {
+  background: var(--hp-panel-2) !important;
+  border: 1px solid var(--hp-line-2) !important;
+  color: var(--hp-text) !important;
+  box-shadow: none !important;
+}
+
+button:hover,
+.btn:hover,
+.tab:hover {
+  filter: brightness(1.08);
+}
+
+.btn.primary,
+.tab.active,
+.module-tab.active,
+.template-chip.active,
+.actions button:last-child,
+.top-actions button:last-child,
+#saveBtn,
+#sendWaBtn,
+#saveInvoiceBtn,
+#newBtn,
+#add,
+.upload,
+.buttons button:first-child,
+.buttons button:nth-child(2) {
+  background: linear-gradient(135deg, var(--hp-red), var(--hp-red-2)) !important;
+  border-color: rgba(229, 9, 20, 0.75) !important;
+  color: #fff !important;
+}
+
+.btn.danger,
+.buttons button:last-child,
+.danger,
+button[data-action="resetApp"] {
+  background: rgba(229, 9, 20, 0.16) !important;
+  border-color: rgba(229, 9, 20, 0.42) !important;
+  color: #ff7a86 !important;
+}
+
+.btn.ok,
+.oktxt,
+.stat.income strong,
+.stat.profit strong.positive,
+.booking-amount.einnahme,
+.metric-card.income strong {
+  color: var(--hp-green) !important;
+}
+
+.btn.warn,
+.warntxt,
+.stat.open strong,
+.pill.open,
+.badge,
+header h1 span {
+  color: var(--hp-yellow) !important;
+}
+
+.stat.neutral strong,
+.metric-card.neutral strong {
+  color: var(--hp-blue) !important;
+}
+
+.tab {
+  color: var(--hp-muted) !important;
+}
+
+.tab.active {
+  color: #fff !important;
+}
+
+table,
+th,
+td {
+  color: var(--hp-text) !important;
+  border-color: var(--hp-line) !important;
+}
+
+th,
+.invoice-table th {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--hp-muted) !important;
+}
+
+tbody tr:hover {
+  background: rgba(255, 255, 255, 0.045) !important;
+}
+
+.empty {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border-color: var(--hp-line) !important;
+  color: var(--hp-muted) !important;
+}
+
+.paper {
+  background: #ffffff !important;
+  color: #111318 !important;
+  box-shadow: var(--hp-shadow) !important;
+}
+
+.paper,
+.paper h1,
+.paper h2,
+.paper h3,
+.paper p,
+.paper span,
+.paper strong,
+.paper td {
+  color: #111318 !important;
+}
+
+.paper .muted {
+  color: #667085 !important;
+}
+
+.paper-head {
+  border-bottom-color: var(--hp-red) !important;
+}
+
+.paper .invoice-table th {
+  background: #f1f3f6 !important;
+  color: #333 !important;
+}
+
+.paper .invoice-table td,
+.paper .invoice-table th {
+  border-color: #d8dee8 !important;
+}
+
+.preview,
+.thumb {
+  background: #101116 !important;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.72) !important;
+  backdrop-filter: blur(10px);
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .paper,
+  .panel,
+  .stat,
+  .card,
+  .booking-item,
+  .report-card {
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none !important;
+  }
+}
+/* Stable local icons shared by all static modules. */
+.ui-icon{width:1em;height:1em;display:inline-block;flex:0 0 auto;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button .ui-icon,a .ui-icon{margin-right:.35em}
+.icon-btn .ui-icon,.btn[aria-label] .ui-icon{margin-right:0}

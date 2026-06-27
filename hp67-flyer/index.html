@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Flyer & Vorlagen</title>
+  <link rel="stylesheet" href="styles.css?v=headless-20260624">
+  <link rel="stylesheet" href="../hp67-suite-theme.css?v=theme-20260624">
+  <link rel="stylesheet" href="../hp67-data-tools.css?v=data-tools-20260627">
+</head>
+<body>
+  <main class="app">
+    <section class="toolbar">
+      <label class="upload">Flyer/Bild hochladen<input id="fileInput" type="file" accept="image/*"></label>
+      <input id="search" placeholder="Flyer suchen">
+      <select id="customerSelect"></select>
+    </section>
+
+    <section class="editor">
+      <div class="preview" id="previewBox"><span>Kein Flyer ausgewählt</span></div>
+      <div class="panel">
+        <label>Titel<input id="title" placeholder="z.B. Sticker Aktion"></label>
+        <label>Beschreibung<textarea id="description" placeholder="Kurzer Text für Kunden ..."></textarea></label>
+        <label>WhatsApp Text<textarea id="message"></textarea></label>
+        <div class="buttons">
+          <button id="saveBtn" type="button">Speichern</button>
+          <button id="shareBtn" type="button">Bild teilen</button>
+          <button id="waBtn" type="button">WhatsApp Text</button>
+          <button id="deleteBtn" type="button">Löschen</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid" id="flyerGrid"></section>
+  </main>
+  <script src="app.js"></script>
+  <script src="../hp67-data-tools.js?v=data-tools-20260627"></script>
+</body>
+</html>

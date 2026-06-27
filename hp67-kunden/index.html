@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HooDPlaka67 Kunden</title>
+  <link rel="stylesheet" href="styles.css?v=customers-pro-20260627">
+  <link rel="stylesheet" href="../hp67-suite-theme.css?v=icons-20260627">
+  <link rel="stylesheet" href="../hp67-data-tools.css?v=data-tools-20260627">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand"><div class="mark">HP</div><div><h1>Kunden</h1><p>Gemeinsame Kundenliste für Aufträge, Rechnungen und WhatsApp.</p></div></div>
+      <div class="actions">
+        <button id="syncBtn" class="secondary" type="button"><svg class="ui-icon"><use href="../hp67-ui-icons.svg#hp-reset"></use></svg>Synchronisieren</button>
+        <button id="newBtn" type="button"><svg class="ui-icon"><use href="../hp67-ui-icons.svg#hp-plus"></use></svg>Neuer Kunde</button>
+      </div>
+    </header>
+
+    <section class="stats">
+      <article><span>Kunden</span><strong id="statCustomers">0</strong></article>
+      <article><span>Aktiv</span><strong id="statActive">0</strong></article>
+      <article><span>Aufträge</span><strong id="statOrders">0</strong></article>
+      <article><span>Stammkunden</span><strong id="statRepeat">0</strong></article>
+      <article><span>Rechnungen</span><strong id="statInvoices">0</strong></article>
+      <article><span>Offener Betrag</span><strong id="statOpen">0,00 €</strong></article>
+    </section>
+
+    <main class="layout">
+      <section class="panel list-panel">
+        <div class="toolbar">
+          <input id="search" placeholder="Name, Telefon, Ort oder Notiz suchen">
+          <select id="tagFilter"><option value="">Alle Gruppen</option></select>
+          <select id="statusFilter">
+            <option value="">Alle Status</option><option>Aktiv</option><option>Interessent</option>
+            <option>Warten auf Zahlung</option><option>Warten auf Freigabe</option><option>Inaktiv</option><option>Archiv</option>
+          </select>
+          <select id="sortCustomers">
+            <option value="name">Name A-Z</option><option value="updated">Zuletzt bearbeitet</option>
+            <option value="revenue">Höchster Umsatz</option><option value="followup">Nächste Wiedervorlage</option>
+          </select>
+        </div>
+        <div id="customerList" class="customer-list"></div>
+      </section>
+
+      <section class="panel detail-panel">
+        <div class="panel-head">
+          <div><h2 id="detailTitle">Kunde bearbeiten</h2><p id="detailSub">Wähle links einen Kunden oder lege einen neuen an.</p></div>
+          <div class="record-actions">
+            <button id="newOrderBtn" class="secondary" type="button"><svg class="ui-icon"><use href="../hp67-ui-icons.svg#hp-clipboard"></use></svg>Auftrag</button>
+            <button id="newInvoiceBtn" class="secondary" type="button"><svg class="ui-icon"><use href="../hp67-ui-icons.svg#hp-receipt"></use></svg>Rechnung</button>
+            <button id="exportCustomerBtn" class="secondary" type="button"><svg class="ui-icon"><use href="../hp67-ui-icons.svg#hp-download"></use></svg>Export</button>
+          </div>
+        </div>
+
+        <h3 class="section-title">Kontaktdaten</h3>
+        <div class="form-grid">
+          <label>Name / Anzeigename<input id="name" autocomplete="name"></label>
+          <label>Firma / Verein<input id="company" autocomplete="organization"></label>
+          <label>Ansprechperson<input id="contactPerson"></label>
+          <label>Kundentyp<select id="customerType"><option>Privatkunde</option><option>Gewerbekunde</option><option>Verein / Fanclub</option><option>Künstler / Marke</option><option>Organisation</option></select></label>
+          <label>Telefon / WhatsApp<input id="phone" inputmode="tel" autocomplete="tel"></label>
+          <label>E-Mail<input id="email" inputmode="email" autocomplete="email"></label>
+          <label>Instagram<input id="instagram"></label>
+          <label>TikTok<input id="tiktok"></label>
+          <label>Bevorzugter Kontakt<select id="preferredContact"><option>WhatsApp</option><option>Telefon</option><option>E-Mail</option><option>Instagram</option><option>TikTok</option></select></label>
+          <label>Kundengruppe<select id="tag"><option>Privatkunde</option><option>Fan / FCK</option><option>Red Devils Division</option><option>Lokaler Kunde</option><option>Musiker / Marke</option><option>Gewerbe</option><option>VIP</option></select></label>
+          <label>Status<select id="status"><option>Aktiv</option><option>Interessent</option><option>Warten auf Zahlung</option><option>Warten auf Freigabe</option><option>Inaktiv</option><option>Archiv</option></select></label>
+          <label>Kundenquelle<select id="source"><option>Direkt / Lokal</option><option>Empfehlung</option><option>Shopify</option><option>TikTok</option><option>Instagram</option><option>WhatsApp</option><option>Veranstaltung</option><option>Sonstiges</option></select></label>
+        </div>
+
+        <h3 class="section-title">Adresse</h3>
+        <div class="form-grid address-grid">
+          <label class="wide">Straße und Hausnummer<input id="street" autocomplete="street-address"></label>
+          <label>PLZ<input id="postalCode" inputmode="numeric" autocomplete="postal-code"></label>
+          <label>Ort<input id="city" autocomplete="address-level2"></label>
+          <label>Land<input id="country" autocomplete="country-name"></label>
+          <label class="wide">Adresszusatz<input id="addressExtra"></label>
+        </div>
+
+        <h3 class="section-title">Verkauf und Präferenzen</h3>
+        <div class="form-grid">
+          <label>Preisgruppe<select id="priceGroup"><option>Standard</option><option>Stammkunde</option><option>VIP</option><option>Gewerbe</option><option>Individuell</option></select></label>
+          <label>Standardrabatt in %<input id="defaultDiscount" type="number" min="0" max="100" step="0.1" inputmode="decimal"></label>
+          <label>Bevorzugte Zahlungsart<select id="preferredPayment"><option>PayPal</option><option>Bar</option><option>Banküberweisung</option><option>Vorkasse</option><option>Karte</option><option>Rechnung</option><option>Sonstiges</option></select></label>
+          <label>Kunde seit<input id="customerSince" type="date"></label>
+          <label>Shirt-Größe<input id="shirtSize" placeholder="z. B. XL"></label>
+          <label>Hoodie-Größe<input id="hoodieSize" placeholder="z. B. XXL"></label>
+          <label>Bevorzugte Farben<input id="favoriteColors" placeholder="z. B. Schwarz, Rot"></label>
+          <label>Lieblingsprodukte<input id="favoriteProducts"></label>
+          <label>Letzter Kontakt<input id="lastContact" type="date"></label>
+          <label>Nächste Wiedervorlage<input id="nextFollowUp" type="date"></label>
+          <label>Geburtstag<input id="birthday" type="date"></label>
+          <label class="check-label"><input id="contactConsent" type="checkbox">Kontaktfreigabe dokumentiert</label>
+          <label class="wide">Notizen<textarea id="notes" placeholder="Wünsche, Maße, Besonderheiten, Absprachen und offene Punkte"></textarea></label>
+        </div>
+        <div class="button-row">
+          <button id="saveBtn" type="button"><svg class="ui-icon"><use href="../hp67-ui-icons.svg#hp-save"></use></svg>Speichern</button>
+          <button id="deleteBtn" class="danger" type="button"><svg class="ui-icon"><use href="../hp67-ui-icons.svg#hp-trash"></use></svg>Löschen</button>
+        </div>
+
+        <div class="wa-box">
+          <h3>WhatsApp und Nachrichtenvorlagen</h3>
+          <div class="message-controls"><select id="messageTemplate"></select><select id="messageOrder"><option value="">Allgemeine Nachricht</option></select></div>
+          <textarea id="messageText"></textarea>
+          <div class="button-row">
+            <button id="sendWaBtn" type="button"><svg class="ui-icon"><use href="../hp67-ui-icons.svg#hp-message"></use></svg>In WhatsApp öffnen</button>
+            <button id="copyMsgBtn" class="secondary" type="button"><svg class="ui-icon"><use href="../hp67-ui-icons.svg#hp-copy"></use></svg>Text kopieren</button>
+          </div>
+        </div>
+
+        <div class="linked">
+          <div class="linked-head"><h3>Verknüpfte Aufträge und Rechnungen</h3><strong id="customerRevenue">0,00 € Umsatz</strong></div>
+          <div id="linkedData"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js?v=customers-pro-20260627"></script>
+  <script src="../hp67-data-tools.js?v=data-tools-20260627"></script>
+</body>
+</html>

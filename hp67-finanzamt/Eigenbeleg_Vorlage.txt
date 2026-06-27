@@ -1,0 +1,15 @@
+EIGENBELEG - HooDPlaka67
+
+Datum der Ausgabe:
+Betrag brutto:
+Zahlungsart:
+Empfänger/Lieferant:
+Gekaufte Ware/Leistung:
+Betrieblicher Zweck:
+Warum Originalbeleg fehlt:
+Betrieblicher Anteil (%):
+
+Erklärung: Die Ausgabe wurde tatsächlich betrieblich veranlasst und bezahlt.
+
+Ort/Datum:
+Unterschrift:

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HooDPlaka67 – Preiskalkulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Barlow+Condensed:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #181818;
+    --surface2: #222;
+    --accent: #00d4ff;
+    --accent2: #ff2d55;
+    --accent3: #ffd700;
+    --text: #f0f0f0;
+    --muted: #999;
+    --success: #00ff9d;
+    --mono: 'Space Mono', monospace;
+    --display: 'Barlow Condensed', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--display); min-height: 100vh; padding: 1.5rem 1rem; }
+  .grain { position: fixed; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"); }
+  header { max-width: 920px; margin: 0 auto 3rem; text-align: center; }
+  header h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -0.02em; }
+  header h1 span { color: var(--accent); }
+  header p { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); margin-top: 0.6rem; letter-spacing: 0.1em; }
+  .card { background: var(--surface); border: 1px solid #333; border-radius: 16px; padding: 2rem; max-width: 920px; margin: 0 auto 2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+  .card h2 { font-size: 1.15rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 1.6rem; display: flex; align-items: center; gap: 0.8rem; }
+  .card h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, #333, transparent); }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+  .field label { display: block; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.6rem; }
+  select, input[type="number"] { width: 100%; background: var(--surface2); border: 1px solid #444; color: var(--text); font-family: var(--display); font-size: 1.05rem; font-weight: 600; padding: 1rem 1.2rem; border-radius: 10px; transition: all 0.2s; }
+  select:focus, input[type="number"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,212,255,0.15); }
+  .toggle-group { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .toggle-btn { background: var(--surface2); border: 1px solid #444; color: var(--muted); font-weight: 700; padding: 0.85rem 1.4rem; border-radius: 10px; cursor: pointer; transition: all 0.2s; font-size: 1rem; }
+  .toggle-btn:hover { border-color: var(--accent); color: white; }
+  .toggle-btn.active { background: var(--accent); border-color: var(--accent); color: #000; box-shadow: 0 0 15px rgba(0,212,255,0.3); }
+  .pack-table-wrapper { overflow-x: auto; border-radius: 12px; border: 1px solid #333; }
+  .pack-table { width: 100%; min-width: 720px; border-collapse: collapse; font-family: var(--mono); font-size: 0.78rem; }
+  .pack-table th { background: #111; padding: 0.9rem 0.8rem; text-align: left; font-weight: 400; color: var(--muted); letter-spacing: 0.08em; }
+  .pack-table td { padding: 0.95rem 0.8rem; border-top: 1px solid #222; text-align: center; }
+  .pack-table tr.deine-menge { background: #1a2a1a !important; font-weight: 700; }
+  .addon-row { display: flex; align-items: center; gap: 1.2rem; padding: 1rem 0; border-top: 1px solid #222; }
+  .addon-toggle { appearance:none; -webkit-appearance:none; width:52px; height:28px; flex:0 0 52px; margin:0; padding:0; border:0; background:#333; border-radius:20px; position:relative; cursor:pointer; transition:0.3s; }
+  .addon-toggle.on { background: var(--accent2); }
+  .addon-toggle::after { content: ''; position: absolute; width: 22px; height: 22px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: 0.3s; }
+  .addon-toggle.on::after { left: 27px; }
+  .result-card { background: var(--surface); border-radius: 16px; overflow: hidden; box-shadow: 0 15px 50px rgba(0,0,0,0.6); }
+  .result-header { background: linear-gradient(90deg, var(--accent), #00ff9d); padding: 1.2rem 2rem; font-size: 1.15rem; font-weight: 700; text-align: center; color: #000; }
+  .result-body { padding: 2rem; }
+  .price-main { font-family: var(--mono); font-size: clamp(3.2rem, 8vw, 4.8rem); font-weight: 700; color: var(--success); line-height: 1; margin: 0.4rem 0; }
+  .price-unit { font-size: 1rem; color: var(--muted); margin-bottom: 2rem; }
+  .breakdown-row { display: flex; justify-content: space-between; padding: 1rem 1.4rem; background: var(--surface2); border-radius: 10px; margin-bottom: 0.8rem; align-items: center; }
+  .breakdown-row.total { background: #112211; border: 2px solid var(--success); font-size: 1.15rem; font-weight: 700; }
+  .empty-state { padding: 5rem 2rem; text-align: center; color: var(--muted); font-size: 1rem; }
+  .export-buttons { display: flex; gap: 1rem; justify-content: center; margin-top: 2rem; flex-wrap: wrap; }
+  .export-btn { background: #222; border: 1px solid #555; color: white; padding: 1rem 2rem; border-radius: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; font-size: 1rem; }
+  .export-btn:hover { background: var(--accent); border-color: var(--accent); color: #000; transform: scale(1.03); }
+  /* Suite title cleanup */
+  body{padding-top:.8rem!important}
+  body>header{display:none!important}
+  </style>
+  <link rel="stylesheet" href="../hp67-suite-theme.css?v=theme-20260624">
+  <link rel="stylesheet" href="../hp67-data-tools.css?v=data-tools-20260627">
+</head>
+<body>
+<div class="grain"></div>
+
+<header>
+  <h1>HooDPlaka<span>67</span></h1>
+  <p>STICKER PREISKALKULATOR • WEIßE ANGEBOTS-VORLAGE FÜR KUNDEN</p>
+</header>
+
+<div class="card">
+  <h2>Format &amp; Menge</h2>
+  <div class="grid-3">
+    <div class="field">
+      <label>Format</label>
+      <select id="format">
+        <option value="A4">A4</option>
+        <option value="A3">A3</option>
+        <option value="A5">A5</option>
+        <option value="A7">A7</option>
+        <option value="9.5x9.5">9,5 × 9,5 cm</option>
+        <option value="6.5x6.5">6,5 × 6,5 cm</option>
+        <option value="20x5">20 × 5 cm</option>
+        <option value="7x5">7 × 5 cm</option>
+        <option value="10x3">10 × 3 cm</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Aufkleber Pack</label>
+      <select id="pack-select">
+        <option value="custom">Eigene Menge</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Wunschmenge (Stück)</label>
+      <input type="number" id="qty" min="1" value="100" placeholder="z.B. 100">
+    </div>
+  </div>
+  <div class="field" style="margin-top:1.8rem;">
+    <label>Material</label>
+    <div class="toggle-group" id="material-btns">
+      <button class="toggle-btn mat active" data-mat="Glänzend">Glänzend</button>
+      <button class="toggle-btn mat" data-mat="Transparent">Transparent</button>
+      <button class="toggle-btn mat" data-mat="Holographic">Holographic</button>
+      <button class="toggle-btn mat" data-mat="Weiß Matt">Weiß Matt</button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div style="font-family:var(--mono);font-size:0.7rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1rem;">Packgrößen &amp; Tabellenpreise + Druckbedarf</div>
+  <div class="pack-table-wrapper">
+    <table class="pack-table">
+      <thead>
+        <tr>
+          <th>Pack</th>
+          <th>Menge</th>
+          <th>Stück</th>
+          <th>Tabellenpreis</th>
+          <th>∅ / Stück</th>
+          <th>A4 Blätter</th>
+          <th>A3 Blätter</th>
+        </tr>
+      </thead>
+      <tbody id="pack-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Extras · HP67 Aufpreise</h2>
+  <div class="addon-row">
+    <input class="addon-toggle" id="laminat-toggle" type="checkbox" aria-label="Laminat hinzufügen" onchange="toggleAddon('laminat')">
+    <div style="flex:1">
+      <div class="addon-label">Laminat</div>
+      <div class="addon-sublabel">UV-/wasserfest · Kaltlaminat</div>
+    </div>
+    <div class="addon-price" id="laminat-price">—</div>
+  </div>
+  <div class="addon-row">
+    <input class="addon-toggle" id="schnitt-toggle" type="checkbox" aria-label="Extra Schnitt hinzufügen" onchange="toggleAddon('schnitt')">
+    <div style="flex:1">
+      <div class="addon-label">Extra Schnitt</div>
+      <div class="addon-sublabel">Zuschnitt / Schneiden als Service</div>
+    </div>
+    <div class="addon-price" id="schnitt-price">—</div>
+  </div>
+</div>
+
+<div class="result-card">
+  <div class="result-header">💰 DEIN ANGEBOT</div>
+  <div class="result-body" id="result-body">
+    <div class="empty-state">Wunschmenge eingeben → sofortiges Angebot</div>
+  </div>
+
+  <!-- EXPORT BUTTONS -->
+  <div class="export-buttons" id="export-buttons" style="display:none; padding:1.5rem; background:#111;">
+    <button class="export-btn" onclick="downloadPNG()">📸 Als PNG herunterladen</button>
+    <button class="export-btn" onclick="downloadPDF()"><svg class="ui-icon" aria-hidden="true"><use href="../hp67-ui-icons.svg#hp-file"></use></svg>Als PDF herunterladen</button>
+  </div>
+</div>
+
+<!-- WEIßE ANGEBOTS-VORLAGE -->
+<div id="white-offer" style="display:none; background:white; color:#000; padding:40px; max-width:800px; margin:40px auto; border:1px solid #ddd; font-family:Arial, sans-serif; line-height:1.6;">
+  <h1 style="text-align:center; font-size:28px; margin-bottom:10px;">HooDPlaka67</h1>
+  <p style="text-align:center; font-size:14px; color:#666; margin-bottom:30px;">Angebot • <span id="offer-date"></span></p>
+  
+  <p><strong>Format:</strong> <span id="offer-format"></span></p>
+  <p><strong>Material:</strong> <span id="offer-material"></span></p>
+  <p><strong>Wunschmenge:</strong> <span id="offer-wunsch"></span> Stück</p>
+  <p><strong>Abgerechnete Menge:</strong> <span id="offer-bill"></span> Stück</p>
+  <p><strong>Pack-Kombination:</strong> <span id="offer-breakdown"></span></p>
+  
+  <hr style="margin:20px 0;">
+  
+  <p><strong>Grundpreis:</strong> <span id="offer-grund"></span></p>
+  <p><strong>+ Laminat:</strong> <span id="offer-lam"></span></p>
+  <p><strong>+ Extra Schnitt:</strong> <span id="offer-schnitt"></span></p>
+  
+  <hr style="margin:20px 0;">
+  
+  <h2 style="text-align:center; font-size:32px; color:#00d4ff; margin:20px 0;">GESAMT: <span id="offer-total"></span></h2>
+  
+  <p style="text-align:center; font-size:12px; color:#666; margin-top:40px;">Vielen Dank für Ihr Vertrauen!<br>HooDPlaka67 • Deine Aufkleber-Experten</p>
+</div>
+
+<script>
+// ── EK-KOSTEN (DEINE EINKAUFSPREISE PRO A3 BOGEN) ──────────
+const EK_A3 = {
+  "Glänzend": 0.24,
+  "Transparent": 0.30,
+  "Holographic": 0.55,
+  "Weiß Matt": 0.26
+};
+
+// Mindest-Aufschlag auf EK (Erhöht für Kleinstmengen, sinkt bei großen Mengen)
+const MIN_MARKUP = 2.1; 
+
+// ── FORMAT-SPEZIFISCHE PREISE PRO STÜCK (ADDS-ONS) ──────────
+const PER_STICKER = {
+  "A3": { lam: 0.10, schnitt: 0.06 },
+  "A4": { lam: 0.10, schnitt: 0.06 },
+  "A5": { lam: 0.10, schnitt: 0.06 },
+  "A7": { lam: 0.10, schnitt: 0.06 },
+  "9.5x9.5": { lam: 0.10, schnitt: 0.06 },
+  "6.5x6.5": { lam: 0.10, schnitt: 0.06 },
+  "20x5": { lam: 0.10, schnitt: 0.06 },
+  "7x5": { lam: 0.10, schnitt: 0.06 },
+  "10x3": { lam: 0.10, schnitt: 0.06 }
+};
+
+const DATA = {
+  A3: { qty:[1,2,5,10,20], mat:{ "Glänzend":[3.10,6.00,14.90,28.90,49.90], "Transparent":[3.40,6.70,16.90,33.90,58.90], "Holographic":[4.50,8.90,21.90,38.90,59.90], "Weiß Matt":[3.20,6.20,15.50,30.90,52.90] } },
+  A4: { qty:[1,2,5,10,20], mat:{ "Glänzend":[1.70,3.30,8.50,16.50,26.90], "Transparent":[1.90,3.70,9.20,18.00,29.90], "Holographic":[3.40,6.80,16.90,29.90,46.90], "Weiß Matt":[1.80,3.50,8.90,17.50,28.90] } },
+  A5: { qty:[2,4,10,20,40], mat:{ "Glänzend":[2.10,4.20,10.50,16.80,30.40], "Transparent":[2.40,4.80,12.00,19.20,35.60], "Holographic":[4.20,8.40,19.80,30.40,54.40], "Weiß Matt":[2.30,4.50,11.20,18.00,32.70] } },
+  A7: { qty:[8,16,40,80], mat:{ "Glänzend":[1.70,2.70,6.30,9.80], "Transparent":[2.90,4.70,10.70,15.80], "Holographic":[3.30,5.20,12.40,19.40], "Weiß Matt":[1.80,2.90,6.70,10.50] } },
+  "9.5x9.5": { qty:[6,12,30,60,100], mat:{ "Glänzend":[1.60,2.50,5.80,9.10,13.50], "Transparent":[2.50,4.00,9.20,13.60,20.18], "Holographic":[3.10,5.00,11.40,18.00,26.70], "Weiß Matt":[1.70,2.70,6.20,9.80,14.54] } },
+  "6.5x6.5": { qty:[12,24,60,120], mat:{ "Glänzend":[1.70,3.40,5.40,10.80], "Transparent":[2.30,4.60,7.30,14.60], "Holographic":[3.40,6.70,10.70,21.40], "Weiß Matt":[1.80,3.60,5.80,11.60] } },
+  "20x5": { qty:[5,10,25,50], mat:{ "Glänzend":[1.60,3.20,6.40,11.80], "Transparent":[2.40,4.70,9.40,17.40], "Holographic":[3.20,6.30,12.70,23.40], "Weiß Matt":[1.70,3.40,6.80,12.60] } },
+  "7x5": { qty:[15,30,75,150], mat:{ "Glänzend":[1.70,2.80,5.70,13.40], "Transparent":[3.80,6.90,12.80,27.60], "Holographic":[3.20,5.50,11.40,24.70], "Weiß Matt":[1.80,3.00,6.10,14.20] } },
+  "10x3": { qty:[18,36,90,180], mat:{ "Glänzend":[1.80,3.10,6.40,14.70], "Transparent":[4.40,8.00,14.90,31.70], "Holographic":[3.60,6.00,12.60,27.10], "Weiß Matt":[1.90,3.30,6.80,15.50] } }
+};
+
+const STICKERS_PER_A4 = { "A3":0.5, "A4":1, "A5":2, "A7":8, "9.5x9.5":6, "6.5x6.5":12, "20x5":5, "7x5":15, "10x3":18 };
+const STICKERS_PER_A3 = { "A3":1, "A4":2, "A5":4, "A7":16, "9.5x9.5":12, "6.5x6.5":24, "20x5":10, "7x5":30, "10x3":36 };
+
+const PACK_LABELS = { S:'S (1 Blatt)', M:'M (2 Blätter)', L:'L (5 Blätter)', XL:'XL (10 Blätter)' };
+const FORMAT_NAMES = { A3:"A3", A4:"A4", A5:"A5", A7:"A7", "9.5x9.5":"9,5 × 9,5 cm", "6.5x6.5":"6,5 × 6,5 cm", "20x5":"20 × 5 cm", "7x5":"7 × 5 cm", "10x3":"10 × 3 cm" };
+
+let selectedMat = "Glänzend";
+let addons = { laminat: false, schnitt: false };
+
+function fmt(v) { return v.toFixed(2).replace('.', ',') + ' €'; }
+
+/* --- OPTIMALE PACK-KOMBINATION --- */
+function getPackPrices(format, mat) {
+  return DATA[format].mat[mat].map(p => Math.round(p * 100));
+}
+
+function findOptimalCombination(format, mat, Q) {
+  const qs = DATA[format].qty;
+  const ps = DATA[format].mat[mat].map(p => Math.round(p * 100)); // Cents
+  const n = qs.length;
+  const stickersPerA3 = STICKERS_PER_A3[format];
+  const costPerStickerCents = (EK_A3[mat] / stickersPerA3) * 100;
+  const absoluteMinPriceCents = Math.round(Q * costPerStickerCents * MIN_MARKUP);
+
+  let totalCents = 0;
+  let method = "";
+
+  // 1. Exakter Tabellenwert?
+  const idx = qs.indexOf(Q);
+  if (idx !== -1) {
+    totalCents = ps[idx];
+    method = "Tabellenpreis";
+  } 
+  // 2. Unterhalb kleinster Menge?
+  else if (Q < qs[0]) {
+    const unitPrice = ps[0] / qs[0];
+    totalCents = Math.round(Q * unitPrice);
+    method = "Linearer Kleinstmengen-Preis";
+  }
+  // 3. Zwischen zwei Tabellenwerten? (Interpolation)
+  else if (Q < qs[n-1]) {
+    for (let i = 0; i < n - 1; i++) {
+      if (Q > qs[i] && Q < qs[i + 1]) {
+        const t = (Q - qs[i]) / (qs[i + 1] - qs[i]);
+        totalCents = Math.round(ps[i] + t * (ps[i + 1] - ps[i]));
+        method = "Interpoliert";
+        break;
+      }
+    }
+  }
+  // 4. Oberhalb größter Menge? (Degression)
+  else {
+    const baseUnitPrice = ps[n - 1] / qs[n - 1];
+    let discountedUnitPrice = baseUnitPrice * Math.pow(0.965, Math.floor(Q / qs[n-1]));
+    totalCents = Math.round(Q * discountedUnitPrice);
+    method = "Großmengen-Staffel";
+  }
+
+  // EK-Schutz Greift?
+  if (totalCents < absoluteMinPriceCents) {
+    totalCents = absoluteMinPriceCents;
+    method += " (EK-Schutz aktiv)";
+  }
+
+  return { billQty: Q, baseCents: totalCents, breakdown: method };
+}
+
+/* --- WEIßE VORLAGE BEFÜLLEN --- */
+function prepareWhiteOffer(combo, format, billQty, breakdown, basePrice, lamPrice, schnittPrice, total) {
+  const offer = document.getElementById('white-offer');
+  offer.style.display = 'block';
+  
+  document.getElementById('offer-date').textContent = new Date().toLocaleDateString('de-DE');
+  document.getElementById('offer-format').textContent = FORMAT_NAMES[format];
+  document.getElementById('offer-material').textContent = selectedMat;
+  document.getElementById('offer-wunsch').textContent = document.getElementById('qty').value;
+  document.getElementById('offer-bill').textContent = billQty;
+  document.getElementById('offer-breakdown').textContent = breakdown;
+  document.getElementById('offer-grund').textContent = fmt(basePrice);
+  document.getElementById('offer-lam').textContent = lamPrice ? fmt(lamPrice) : '—';
+  document.getElementById('offer-schnitt').textContent = schnittPrice ? fmt(schnittPrice) : '—';
+  document.getElementById('offer-total').textContent = fmt(total);
+}
+
+/* --- PNG & PDF EXPORT --- */
+async function downloadPNG() {
+  const offer = document.getElementById('white-offer');
+  offer.style.display = 'block'; // Sicherstellen, dass es sichtbar ist
+  const canvas = await html2canvas(offer, { scale: 2, backgroundColor: '#ffffff' });
+  const link = document.createElement('a');
+  link.download = `HooDPlaka67-Angebot_${new Date().toISOString().slice(0,10)}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  offer.style.display = 'none';
+}
+
+async function downloadPDF() {
+  const offer = document.getElementById('white-offer');
+  offer.style.display = 'block'; // Sicherstellen, dass es sichtbar ist
+  const canvas = await html2canvas(offer, { scale: 2, backgroundColor: '#ffffff' });
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const imgData = canvas.toDataURL('image/png');
+  doc.addImage(imgData, 'PNG', 10, 10, 190, 0);
+  doc.save(`HooDPlaka67-Angebot_${new Date().toISOString().slice(0,10)}.pdf`);
+  offer.style.display = 'none';
+}
+
+/* --- BERECHNUNG --- */
+function calculate() {
+  const format = document.getElementById('format').value;
+  const Q = parseInt(document.getElementById('qty').value) || 0;
+  const body = document.getElementById('result-body');
+  const exportDiv = document.getElementById('export-buttons');
+
+  updatePackTable();
+
+  if (Q < 1) {
+    body.innerHTML = '<div class="empty-state">Wunschmenge eingeben → sofortiges Angebot</div>';
+    exportDiv.style.display = 'none';
+    return;
+  }
+
+  const combo = findOptimalCombination(format, selectedMat, Q);
+  if (!combo) return;
+
+  const baseCents = combo.baseCents;
+  const billQty = combo.billQty;
+  const breakdown = combo.breakdown;
+
+  const lamPrice = addons.laminat ? billQty * PER_STICKER[format].lam : 0;
+  const schnittPrice = addons.schnitt ? billQty * PER_STICKER[format].schnitt : 0;
+  const total = baseCents + lamPrice * 100 + schnittPrice * 100;
+  document.getElementById('laminat-price').textContent = lamPrice ? `+ ${fmt(lamPrice)}` : '—';
+  document.getElementById('schnitt-price').textContent = schnittPrice ? `+ ${fmt(schnittPrice)}` : '—';
+
+  let bd = `<div class="breakdown-row"><span class="label">Wunschmenge</span><span class="value">${Q} Stk.</span></div>`;
+  bd += `<div class="breakdown-row"><span class="label">Abgerechnete Menge</span><span class="value">${billQty} Stk.</span></div>`;
+  bd += `<div class="breakdown-row"><span class="label">Pack-Kombination</span><span class="value">${breakdown}</span></div>`;
+  bd += `<div class="breakdown-row"><span class="label">Grundpreis</span><span class="value">${fmt(baseCents/100)}</span></div>`;
+  if (lamPrice) bd += `<div class="breakdown-row"><span class="label">+ Laminat (${PER_STICKER[format].lam.toFixed(3)} €/Stk)</span><span class="value">+ ${fmt(lamPrice)}</span></div>`;
+  if (schnittPrice) bd += `<div class="breakdown-row"><span class="label">+ Extra Schnitt (${PER_STICKER[format].schnitt.toFixed(3)} €/Stk)</span><span class="value">+ ${fmt(schnittPrice)}</span></div>`;
+  bd += `<div class="breakdown-row total"><span class="label">GESAMT</span><span class="value">${fmt(total/100)}</span></div>`;
+
+  body.innerHTML = `
+    <div class="price-main">${fmt(total/100)}</div>
+    <div class="price-unit">∅ ${(total / billQty / 100).toFixed(4).replace('.', ',')} € pro Stück</div>
+    <div class="breakdown">${bd}</div>`;
+
+  prepareWhiteOffer(combo, format, billQty, breakdown, baseCents/100, lamPrice, schnittPrice, total/100);
+
+  exportDiv.style.display = 'flex';
+}
+
+function toggleAddon(type) {
+  addons[type] = document.getElementById(type+'-toggle').checked;
+  document.getElementById(type+'-toggle').classList.toggle('on', addons[type]);
+  calculate();
+}
+
+function populatePackSelect() {
+  const format = document.getElementById('format').value;
+  const select = document.getElementById('pack-select');
+  const qs = DATA[format].qty;
+  select.innerHTML = '<option value="custom">Eigene Menge</option>';
+  qs.forEach(q => {
+    const option = document.createElement('option');
+    option.value = q;
+    option.textContent = q + 'er Pack';
+    select.appendChild(option);
+  });
+}
+
+document.getElementById('format').addEventListener('change', () => { populatePackSelect(); calculate(); });
+document.getElementById('pack-select').addEventListener('change', function() {
+  if (this.value !== 'custom') document.getElementById('qty').value = this.value;
+  calculate();
+});
+document.getElementById('qty').addEventListener('input', calculate);
+document.getElementById('material-btns').addEventListener('click', e => {
+  const btn = e.target.closest('[data-mat]');
+  if (!btn) return;
+  document.querySelectorAll('.toggle-btn.mat').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedMat = btn.dataset.mat;
+  calculate();
+});
+
+function updatePackTable() {
+  const format = document.getElementById('format').value;
+  const qty = parseInt(document.getElementById('qty').value) || 0;
+  const d = DATA[format];
+  const qs = d.qty;
+  const ps = d.mat[selectedMat];
+  const perA4 = STICKERS_PER_A4[format];
+  const perA3 = STICKERS_PER_A3[format];
+  let html = '';
+  const packNames = ['S','M','L','XL','XXL'];
+  for (let i = 0; i < qs.length; i++) {
+    const qv = qs[i];
+    const pv = ps[i];
+    const up = pv / qv;
+    const a4 = Math.ceil(qv / perA4);
+    const a3 = Math.ceil(qv / perA3);
+    html += `<tr><td><span class="pack-badge">${packNames[i] || i + 1}</span></td><td>${qv} Stück</td><td>${qv}</td><td>${pv.toFixed(2).replace('.',',')} €</td><td>${up.toFixed(4).replace('.',',')}</td><td>${a4}</td><td>${a3}</td></tr>`;
+  }
+  document.getElementById('pack-tbody').innerHTML = html;
+}
+
+populatePackSelect();
+calculate();
+</script>
+<script src="../hp67-data-tools.js?v=data-tools-20260627"></script>
+<script src="../hp67-icon-normalizer.js?v=icons-20260627"></script>
+</body>
+</html>
+

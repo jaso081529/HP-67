@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HooDPlaka67 Buchhaltung V3 Mobile Fix</title>
+<meta name="theme-color" content="#0b0b10">
+<link rel="manifest" href="manifest.json?v=3mf">
+<link rel="stylesheet" href="styles.css?v=headless-20260624">
+<link rel="stylesheet" href="../hp67-suite-theme.css?v=theme-20260624">
+<link rel="stylesheet" href="../hp67-data-tools.css?v=data-tools-20260627">
+</head>
+<body>
+<noscript><div class="noscript">Bitte JavaScript aktivieren.</div></noscript>
+<div class="app">
+<header class="hero no-print">
+  <div class="brand">
+    <div class="logo">HP67</div>
+    <div class="brand-copy"><h1>Shop Buchhaltung V3</h1><p>Mobile-Fix · Druckbericht · Export · Backup · Filter · iPad/iPhone angepasst</p></div>
+  </div>
+  <div class="hero-actions">
+    <button class="btn secondary" data-action="openPrintReport" type="button">Druckbericht öffnen</button>
+    <button class="btn secondary" data-action="downloadReportHtml" type="button">Bericht HTML</button>
+    <button class="btn secondary" data-action="exportCsv" type="button">CSV Export</button>
+    <button class="btn secondary" data-action="exportJson" type="button">Backup JSON</button>
+    <button class="btn secondary" data-action="importJson" type="button">Import</button>
+    <button class="btn danger" data-action="resetApp" type="button">Reset</button>
+    <input class="hidden" id="importFile" type="file" accept=".json,application/json">
+  </div>
+</header>
+<nav class="tabs no-print">
+  <button class="tab active" data-tab="dashboard" type="button">Übersicht</button>
+  <button class="tab" data-tab="entry" type="button">Neue Buchung</button>
+  <button class="tab" data-tab="bookings" type="button">Buchungen</button>
+  <button class="tab" data-tab="reports" type="button">Berichte</button>
+  <button class="tab" data-tab="settings" type="button">Hilfe</button>
+</nav>
+<section class="dashboard-panel" id="dashboardPanel">
+  <div class="stats">
+    <article class="stat income"><span>Einnahmen bezahlt</span><strong id="dashIncome">0,00 €</strong><small id="dashIncomeCount">0 Einträge</small></article>
+    <article class="stat expense"><span>Ausgaben bezahlt</span><strong id="dashExpense">0,00 €</strong><small id="dashExpenseCount">0 Einträge</small></article>
+    <article class="stat profit"><span>Gewinn bezahlt</span><strong id="dashProfit">0,00 €</strong><small>Einnahmen minus Ausgaben</small></article>
+    <article class="stat open"><span>Offen gesamt</span><strong id="dashOpen">0,00 €</strong><small id="dashOpenCount">0 offene Buchungen</small></article>
+    <article class="stat neutral"><span>Aktueller Monat</span><strong id="dashMonthProfit">0,00 €</strong><small id="dashMonthLabel">Monatsgewinn bezahlt</small></article>
+  </div>
+</section>
+<main class="layout">
+  <section class="panel app-panel form-panel" data-panel="entry">
+    <div class="panel-head"><div><h2 id="formHeadline">Neue Buchung</h2><p>Einnahme oder Ausgabe sauber erfassen. Alles bleibt lokal im Browser gespeichert.</p></div><button class="btn secondary hidden" id="cancelEditBtn" type="button">Bearbeiten abbrechen</button></div>
+    <form id="bookingForm" class="form-grid">
+      <div class="field full"><label>Art</label><div class="choice"><label><input type="radio" name="type" value="einnahme" checked><span>Einnahme</span></label><label><input type="radio" name="type" value="ausgabe"><span>Ausgabe</span></label></div></div>
+      <div class="field"><label for="date">Datum</label><input id="date" type="date" required></div>
+      <div class="field"><label for="amount">Betrag</label><input id="amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" required></div>
+      <div class="field"><label for="category">Kategorie</label><select id="category" required></select></div>
+      <div class="field"><label for="status">Status</label><select id="status"><option value="bezahlt">Bezahlt</option><option value="offen">Offen</option></select></div>
+      <div class="field full"><label for="description">Beschreibung</label><input id="description" type="text" placeholder="z.B. Hoodie Verkauf / Siser DTV Einkauf" required></div>
+      <div class="field"><label for="contact">Kunde / Lieferant</label><input id="contact" type="text" placeholder="z.B. Marco, Temu, Amazon"></div>
+      <div class="field"><label for="receipt">Beleg / Rechnung</label><input id="receipt" type="text" placeholder="z.B. HP67-2026-001"></div>
+      <div class="field"><label for="payment">Zahlungsart</label><select id="payment"><option>PayPal</option><option>PayPal Freunde</option><option>Bar</option><option>Banküberweisung</option><option>Vorkasse</option><option>Rechnung</option><option>Shopify</option><option>Shopify Payments</option><option>TikTok Shop</option><option>Klarna</option><option>Karte</option><option>EC Karte</option><option>Kreditkarte</option><option>Apple Pay</option><option>Google Pay</option><option>Gutschein</option><option>Anzahlung</option><option>Teilzahlung</option><option>Sonstiges</option></select></div>
+      <div class="field"><label for="taxNote">Steuer-Hinweis</label><select id="taxNote"><option>Kleinunternehmer §19 UStG</option><option>Brutto erfasst</option><option>Netto erfasst</option><option>Privat / nicht betrieblich</option></select></div>
+      <div class="field full"><label for="note">Notiz</label><textarea id="note" placeholder="Optional: Größe, Farbe, Versand, interne SPIDY-Abrechnung, Materialdetails ..."></textarea></div>
+      <button class="btn primary full" id="saveBtn" type="submit">Eintrag hinzufügen</button>
+    </form>
+    <div class="quick-section"><h3>Schnell-Einträge</h3><div class="quick-grid" id="quickGrid"></div></div>
+  </section>
+  <section class="panel app-panel" data-panel="bookings">
+    <div class="panel-head"><div><h2>Buchungen</h2><p id="listInfo">Keine Einträge vorhanden.</p></div><div class="panel-actions no-print"><button class="btn secondary" data-action="markVisiblePaid" type="button">Gefilterte offene bezahlen</button><button class="btn secondary" data-action="addDemo" type="button">Demo-Daten</button></div></div>
+    <div class="filters no-print">
+      <div class="field"><label for="search">Suche</label><input id="search" type="search" placeholder="Beschreibung, Kunde, Beleg, Notiz ..."></div>
+      <div class="field"><label for="month">Monat</label><input id="month" type="month"></div>
+      <div class="field"><label for="filterType">Typ</label><select id="filterType"><option value="all">Alle</option><option value="einnahme">Einnahmen</option><option value="ausgabe">Ausgaben</option></select></div>
+      <div class="field"><label for="filterStatus">Status</label><select id="filterStatus"><option value="all">Alle</option><option value="bezahlt">Bezahlt</option><option value="offen">Offen</option></select></div>
+      <div class="field"><label for="filterCategory">Kategorie</label><select id="filterCategory"><option value="all">Alle</option></select></div>
+    </div>
+    <div id="bookingList" class="booking-list"></div>
+  </section>
+  <section class="panel app-panel" data-panel="reports">
+    <div class="panel-head"><div><h2>Berichte & Druck</h2><p>Der Druck läuft über einen extra Druckbericht. Das ist auf iPad/GitHub Pages stabiler als direkt die App zu drucken.</p></div><div class="panel-actions no-print"><button class="btn primary" data-action="openPrintReport" type="button">Druckbericht öffnen</button><button class="btn secondary" data-action="downloadReportHtml" type="button">Bericht HTML speichern</button></div></div>
+    <div class="report-grid">
+      <article class="report-card"><h3>Gefilterte Auswertung</h3><div class="line"><span>Einnahmen bezahlt</span><strong id="repIncome">0,00 €</strong></div><div class="line"><span>Ausgaben bezahlt</span><strong id="repExpense">0,00 €</strong></div><div class="line"><span>Gewinn bezahlt</span><strong id="repProfit">0,00 €</strong></div><div class="line"><span>Offene Einnahmen</span><strong id="repOpenIncome">0,00 €</strong></div><div class="line"><span>Offene Ausgaben</span><strong id="repOpenExpense">0,00 €</strong></div></article>
+      <article class="report-card"><h3>Shop-Check</h3><div class="line"><span>Buchungen im Filter</span><strong id="repCount">0</strong></div><div class="line"><span>Ø Einnahme</span><strong id="repAvgIncome">0,00 €</strong></div><div class="line"><span>Ø Ausgabe</span><strong id="repAvgExpense">0,00 €</strong></div><div class="line"><span>Kostenquote</span><strong id="repCostRate">0 %</strong></div><div class="progress"><span id="costBar"></span></div></article>
+      <article class="report-card full"><h3>Kategorie-Auswertung</h3><div id="categoryReport" class="category-report"></div></article>
+    </div>
+  </section>
+  <section class="panel app-panel" data-panel="settings">
+    <div class="panel-head"><div><h2>Hilfe / GitHub & iPad</h2><p>Diese V3-Mobile-Fix-Version ist ohne Build-System. GitHub Actions sind nicht nötig.</p></div></div>
+    <div class="help"><div class="help-card"><h3>Hochladen</h3><p>Entpackte Dateien direkt ins Hauptverzeichnis: index.html, styles.css, app.js, manifest.json, service-worker.js, icon.svg, .nojekyll.</p></div><div class="help-card"><h3>Cache-Fix</h3><p>Nach Upload öffnen mit <b>?v=3mf</b>, z.B. https://name.github.io/repo/?v=3mf</p></div><div class="help-card"><h3>iPad/iPhone</h3><p>Alte Homescreen-App löschen und die neue Seite danach wieder zum Home-Bildschirm hinzufügen.</p></div><div class="help-card"><h3>Drucken</h3><p>Button <b>Druckbericht öffnen</b> nutzen, dann über Safari drucken oder als PDF sichern.</p></div></div>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<dialog id="modal"><div class="modal-box"><h3 id="modalTitle">Hinweis</h3><p id="modalText"></p><div id="modalActions" class="modal-actions"></div></div></dialog>
+<script src="app.js?v=3mf"></script>
+<script src="../hp67-data-tools.js?v=data-tools-20260627"></script>
+</body>
+</html>

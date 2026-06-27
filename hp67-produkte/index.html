@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HP67 Produkt & Preis Manager</title>
+  <meta name="theme-color" content="#101116">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="HP67 Preise">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <style>
+    :root{--bg:#101116;--panel:#171a22;--panel2:#202532;--ink:#f6f7fb;--muted:#a5adbb;--line:#303544;--red:#ff2d55;--yellow:#ffd400;--green:#21d07a;--blue:#35b7ff;--input:#11141b}
+    *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}button,input,select,textarea{font:inherit}
+    header{position:sticky;top:0;z-index:5;background:rgba(16,17,22,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+    .top{max-width:1180px;margin:auto;padding:12px;display:flex;gap:12px;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:10px;min-width:230px}.logo{width:42px;height:42px;border-radius:10px;background:#ff2d55;display:grid;place-items:center;font-weight:900;font-size:18px}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+    .search{flex:1;display:flex;gap:8px}.search input,.filters select,input,textarea,select{width:100%;background:var(--input);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;outline:none}.search input:focus,input:focus,select:focus,textarea:focus{border-color:var(--red)}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;padding:10px 12px;font-weight:750;cursor:pointer}.btn.primary{background:var(--red);border-color:var(--red)}.btn.ok{background:#126b45;border-color:#188a5a}.btn.warn{background:#72550c;border-color:#a17a16}.btn.small{padding:7px 9px;font-size:13px}.btn:hover{filter:brightness(1.08)}
+    main{max-width:1180px;margin:auto;padding:14px}.tabs{display:flex;gap:8px;margin-bottom:12px;overflow:auto}.tab{white-space:nowrap}.tab.active{background:var(--red);border-color:var(--red)}
+    .grid{display:grid;gap:12px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:24px;margin-top:4px}.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;margin:12px 0}.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:5px 9px;color:var(--muted);font-size:12px}.muted{color:var(--muted)}.oktxt{color:var(--green)}.warntxt{color:var(--yellow)}.danger{color:#ff687f}.hidden{display:none!important}
+    table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-size:12px}tbody tr:hover{background:rgba(255,255,255,.025)}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px}.sku{font-family:ui-monospace,Consolas,monospace;background:#11141b;border:1px solid var(--line);border-radius:6px;padding:2px 5px;font-size:12px}.price{font-weight:850}.empty{text-align:center;color:var(--muted);padding:32px}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:12px}.info-list{display:grid;gap:8px}.info-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.info-row:last-child{border-bottom:0}.section-title{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}.section-title h2{font-size:16px;margin:0}.section-title p{margin:2px 0 0;color:var(--muted);font-size:12px}
+    dialog{border:0;padding:0;background:transparent}.modal{width:min(860px,94vw);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}.modal-head,.modal-foot{position:sticky;background:var(--panel);display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px;border-bottom:1px solid var(--line)}.modal-head{top:0}.modal-foot{bottom:0;border-top:1px solid var(--line);border-bottom:0}.modal-body{padding:12px}.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.full{grid-column:1/-1}label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}textarea{min-height:76px;resize:vertical}
+    .print-only{display:none}@media print{header,.tabs,.filters,.actions,.btn,.no-print{display:none!important}body{background:white;color:#111}.card,.stat{border:1px solid #ccc;background:white;color:#111}.print-only{display:block}.table-wrap{border:0}th,td{border-bottom:1px solid #ddd}}
+    @media(max-width:850px){.top{align-items:stretch;flex-direction:column}.brand{min-width:0}.search{flex-direction:column}.stats{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}main{padding:8px}.actions{display:grid;grid-template-columns:1fr 1fr}.btn{padding:9px}}
+    /* Suite title cleanup */
+    header .brand{display:none!important}
+    header .top{justify-content:flex-end!important}
+    header .search{max-width:640px!important}
+  </style>
+  <link rel="stylesheet" href="../hp67-suite-theme.css?v=theme-20260624">
+  <link rel="stylesheet" href="../hp67-data-tools.css?v=data-tools-20260627">
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div class="brand"><div class="logo">HP</div><div><h1>Produkt & Preis Manager</h1><p>HooDPlaka67 · hoodplaka67.store · § 19 UStG</p></div></div>
+      <div class="search"><input id="q" placeholder="Suche nach Produkt, SKU, Material, Kanal, Zielgruppe ..."><button class="btn" id="clear">Löschen</button></div>
+      <div class="actions">
+        <button class="btn primary" id="add">Neu</button>
+        <button class="btn" id="backup">Backup</button>
+        <button class="btn" id="restore">Import</button>
+        <button class="btn" id="csv">CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <nav class="tabs no-print">
+      <button class="btn tab active" data-view="products">Produkte</button>
+      <button class="btn tab" data-view="prices">Stickerpreise</button>
+      <button class="btn tab" data-view="brand">Shopdaten</button>
+    </nav>
+
+    <section id="productsView">
+      <div class="grid stats">
+        <div class="stat"><span>Produkte</span><strong id="statCount">0</strong></div>
+        <div class="stat"><span>Ø Verkaufspreis</span><strong id="statAvg">0,00 €</strong></div>
+        <div class="stat"><span>Bekannter Warenwert</span><strong id="statStock">0,00 €</strong></div>
+        <div class="stat"><span>Fehlende EK-Daten</span><strong id="statMissing">0</strong></div>
+      </div>
+
+      <div class="filters no-print">
+        <select id="catFilter"><option value="">Alle Kategorien</option></select>
+        <select id="supplierFilter"><option value="">Alle Hersteller</option></select>
+        <select id="channelFilter"><option value="">Alle Kanäle</option></select>
+        <select id="stockFilter"><option value="">Alle Bestände</option><option value="low">Niedrigbestand</option><option value="missing">EK fehlt</option></select>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <div><h2>Produktliste</h2><p>Vorbefüllt mit deinen bekannten Preisen. EK, Gebühren und Bestand kannst du nachtragen.</p></div>
+          <div class="tools no-print">
+            <span class="chip">lokal gespeichert <span id="savePing">●</span></span>
+            <button class="btn small warn" id="resetTemplates">Templates neu laden</button>
+            <button class="btn small" onclick="window.print()">Drucken</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>SKU</th><th>Produkt</th><th>Kategorie</th><th>Hersteller</th><th>Material / Größe</th><th>VK</th><th>Gewinn</th><th>Bestand</th><th class="no-print"></th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricesView" class="hidden">
+      <div class="split">
+        <div class="card">
+          <div class="section-title"><div><h2>Stickerpreislisten</h2><p>Vinyl, 110 µm · Glossy, Transparent, Holographic, Weiß Matt</p></div></div>
+          <div class="filters" style="grid-template-columns:1fr 1fr">
+            <select id="priceFormat"></select>
+            <select id="priceMaterial"></select>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Menge</th><th>Gesamtpreis</th><th>Preis / Stück</th></tr></thead><tbody id="priceBody"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="section-title"><div><h2>Gewinnformel</h2><p>Für echte Kalkulation fehlen noch EK für Rohlinge, Folie, Verpackung, Versand und Gebühren.</p></div></div>
+          <div class="info-list">
+            <div class="info-row"><span>Gewinn</span><strong>VK - EK - Material - Verpackung - Versand - Gebühren - Strom/Maschinen</strong></div>
+            <div class="info-row"><span>Laufmeterpreis</span><strong>Rollenpreis ÷ Rollenlänge</strong></div>
+            <div class="info-row"><span>Literpreis</span><strong>Preis ÷ Literinhalt</strong></div>
+            <div class="info-row"><span>Steuer</span><strong>Kleinunternehmer nach § 19 UStG, MwSt. wird nicht ausgewiesen.</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="brandView" class="hidden">
+      <div class="split">
+        <div class="card"><div class="section-title"><div><h2>Shopdaten</h2><p>Grunddaten für Angebote, Produkttexte und Backups.</p></div></div><div id="brandInfo" class="info-list"></div></div>
+        <div class="card"><div class="section-title"><div><h2>Zielgruppen</h2><p>Hilft beim Sortieren von Produkten und Kampagnen.</p></div></div><div id="audienceInfo" class="tools"></div></div>
+      </div>
+      <div class="card" style="margin-top:12px"><div class="section-title"><div><h2>Fehlende Daten</h2><p>Diese Werte solltest du später ergänzen, damit Gewinn und Einkauf genauer werden.</p></div></div><div id="missingInfo" class="tools"></div></div>
+    </section>
+  </main>
+
+  <dialog id="dlg">
+    <div class="modal">
+      <div class="modal-head"><strong id="dlgTitle">Produkt</strong><button class="btn small" id="closeDlg">Schließen</button></div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div><label>Produktname</label><input id="f_name"></div>
+          <div><label>SKU</label><input id="f_sku" placeholder="automatisch"></div>
+          <div><label>Kategorie</label><select id="f_category"></select></div>
+          <div><label>Hersteller / Lieferant</label><input id="f_supplier"></div>
+          <div><label>Material</label><input id="f_material"></div>
+          <div><label>Größe / Format</label><input id="f_size"></div>
+          <div><label>Farbe</label><input id="f_color"></div>
+          <div><label>Kanal / Projekt</label><select id="f_channel"></select></div>
+          <div><label>Verkaufspreis</label><input id="f_vk" type="number" min="0" step="0.01"></div>
+          <div><label>Einkaufspreis</label><input id="f_ek" type="number" min="0" step="0.01"></div>
+          <div><label>Gebühren / Versand / Verpackung</label><input id="f_fees" type="number" min="0" step="0.01"></div>
+          <div><label>Bestand</label><input id="f_stock" type="number" min="0" step="1"></div>
+          <div class="full"><label>Zielgruppe</label><input id="f_audience"></div>
+          <div class="full"><label>Notizen</label><textarea id="f_notes"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn danger" id="deleteBtn">Löschen</button>
+        <div class="actions"><button class="btn" id="dupBtn">Duplizieren</button><button class="btn primary" id="saveBtn">Speichern</button></div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+  const STORE = 'hp67_product_price_manager_v3';
+  const brand = {
+    'Marke / Shop':'HooDPlaka67',
+    'Website':'hoodplaka67.store',
+    'Sortiment':'Aufkleber, Textilien, DTF-Druck, Custom-Druck, Fan-/Merch-Produkte',
+    'Kanäle / Projekte':'HooDPlaka67, Red Devils Division, Pfalzflow',
+    'Steuerhinweis':'Kleinunternehmer nach § 19 UStG, MwSt. wird nicht ausgewiesen.'
+  };
+  const audiences = ['Privatkunden','FCK-/Fußballfans','Red Devils Division Umfeld','Lokale Kunden aus Kaiserslautern / Pfalz','Rapper / Musiker / kleine Marken','Gewerbliche Kleinabnehmer'];
+  const missing = ['EK Rohlinge: Shirts, Hoodies, Zip Hoodies, Windbreaker, Schals, Hüte','Stickerfolie pro Rolle / Blatt','DTF-Folie, Pulver, Tinte, Ausschuss','Verpackung und Porto','Shopify-, PayPal- und TikTok-Gebühren','Lagerbestand je Größe/Farbe','Rechnungsnummern und Lieferantenrechnungen'];
+  const channels = ['HooDPlaka67','Red Devils Division','Pfalzflow','Shopify','TikTok Shop','Barverkauf','PayPal','Überweisung'];
+  const categories = ['Sticker','T-Shirt','Hoodie','Zip Hoodie','Windbreaker','Schlauchschal','Anglerhut','DTF-Druck','Custom-Druck','Fan-/Merch-Produkte','Bundle','Sonstiges'];
+  const stickerPrices = {
+    'A4': {Glossy:[[1,1.90],[2,3.70],[5,9.30],[10,18.50],[20,29.60]],Transparent:[[1,2.00],[2,4.00],[5,10.00],[10,20.00],[20,32.00]],Holographic:[[1,3.70],[2,7.40],[5,18.40],[10,32.70],[20,50.80]],'Weiß Matt':[[1,2.00],[2,4.00],[5,9.90],[10,19.80],[20,31.80]]},
+    'A5': {Glossy:[[2,2.10],[4,4.20],[10,10.50],[20,16.80],[40,30.40]],Transparent:[[2,2.40],[4,4.80],[10,12.00],[20,19.20],[40,35.60]],Holographic:[[2,4.20],[4,8.40],[10,19.80],[20,30.40],[40,54.40]],'Weiß Matt':[[2,2.30],[4,4.50],[10,11.20],[20,18.00],[40,32.70]]},
+    'A7': {Glossy:[[8,1.70],[16,2.70],[40,6.30],[80,9.80]],Transparent:[[8,2.90],[16,4.70],[40,10.70],[80,15.80]],Holographic:[[8,3.30],[16,5.20],[40,12.40],[80,19.40]],'Weiß Matt':[[8,1.80],[16,2.90],[40,6.70],[80,10.50]]},
+    '9,5 x 9,5 cm': {Glossy:[[6,1.60],[12,2.50],[30,5.80],[60,9.10]],Transparent:[[6,2.50],[12,4.00],[30,9.20],[60,13.60]],Holographic:[[6,3.10],[12,5.00],[30,11.40],[60,18.00]],'Weiß Matt':[[6,1.70],[12,2.70],[30,6.20],[60,9.80]]},
+    '6,5 x 6,5 cm': {Glossy:[[12,1.70],[24,3.40],[60,5.40],[120,10.80]],Transparent:[[12,2.30],[24,4.60],[60,7.30],[120,14.60]],Holographic:[[12,3.40],[24,6.70],[60,10.70],[120,21.40]],'Weiß Matt':[[12,1.80],[24,3.60],[60,5.80],[120,11.60]]},
+    '20 x 5 cm': {Glossy:[[5,1.60],[10,3.20],[25,6.40],[50,11.80]],Transparent:[[5,2.40],[10,4.70],[25,9.40],[50,17.40]],Holographic:[[5,3.20],[10,6.30],[25,12.70],[50,23.40]],'Weiß Matt':[[5,1.70],[10,3.40],[25,6.80],[50,12.60]]},
+    '7 x 5 cm': {Glossy:[[15,1.70],[30,2.80],[75,5.70],[150,13.40]],Transparent:[[15,3.80],[30,6.90],[75,12.80],[150,27.60]],Holographic:[[15,3.20],[30,5.50],[75,11.40],[150,24.70]],'Weiß Matt':[[15,1.80],[30,3.00],[75,6.10],[150,14.20]]},
+    '10 x 3 cm': {Glossy:[[18,1.80],[36,3.10],[90,6.40],[180,14.70]],Transparent:[[18,4.40],[36,8.00],[90,14.90],[180,31.70]],Holographic:[[18,3.60],[36,6.00],[90,12.60],[180,27.10]],'Weiß Matt':[[18,1.90],[36,3.30],[90,6.80],[180,15.50]]},
+    'A3': {Glossy:[[10,34.00],[25,65.00],[50,100.00],[100,140.00]],Transparent:[[10,39.00],[25,77.50],[50,120.00],[100,170.00]],Holographic:[[10,42.00],[25,85.00],[50,135.00],[100,190.00]],'Weiß Matt':[[10,35.00],[25,70.00],[50,105.00],[100,150.00]]}
+  };
+  const baseProducts = [
+    ['TXT-TS-001','T-Shirt einseitig bedruckt','T-Shirt','B&C','Baumwolle / DTF','1 Motiv','',17.00,'HooDPlaka67','Sticker, Shirts, Schals, Custom-Druck'],
+    ['TXT-TS-002','T-Shirt beidseitig bedruckt','T-Shirt','B&C','Baumwolle / DTF','2 Motive vorne + hinten','',24.90,'HooDPlaka67','Privatkunden, Musiker, kleine Marken'],
+    ['TXT-TS-ADD','T-Shirt weiteres Motiv','T-Shirt','B&C','DTF Zusatzposition','Ärmel / Brust / Zusatzmotiv','',4.00,'HooDPlaka67','Aufpreis pro weiteres Motiv'],
+    ['TXT-HOD-001','Pullover / Hoodie beidseitig bedruckt','Hoodie','Russell Athletics','Textil / DTF','beidseitig','',49.99,'HooDPlaka67','Fan-/Merch-Produkte'],
+    ['TXT-ZIP-001','Zip Hoodie beidseitig bedruckt','Zip Hoodie','B&C','Textil / DTF','beidseitig','',49.99,'HooDPlaka67','Fan-/Merch-Produkte'],
+    ['TXT-WIN-001','Windbreaker beidseitig bedruckt','Windbreaker','Eigenmarke','Textil / DTF','beidseitig','',49.99,'HooDPlaka67','Fan-/Merch-Produkte'],
+    ['SCH-NEW-001','Neuer Schlauchschal ohne Druck','Schlauchschal','Beechfield','Schwarz, Weiß, Rot','1 Stück','',6.99,'Red Devils Division','FCK-/Fußballfans'],
+    ['SCH-NEW-002','Neue Schlauchschals Doppelpack ohne Druck','Schlauchschal','Beechfield','Schwarz, Weiß, Rot','2 Stück','',11.99,'Red Devils Division','FCK-/Fußballfans'],
+    ['SCH-DIK-001','Dicker Schlauchschal ohne Druck','Schlauchschal','nicht angegeben','Textil','1 Stück','',12.99,'Red Devils Division','FCK-/Fußballfans'],
+    ['SCH-DIK-002','Dicker Schlauchschal mit Druck','Schlauchschal','nicht angegeben','Textil / DTF','1 Motiv','',14.99,'Red Devils Division','FCK-/Fußballfans'],
+    ['SCH-DIK-003','Dicker Schlauchschal mit großem Druck','Schlauchschal','nicht angegeben','Textil / DTF','großer Druck','',16.99,'Red Devils Division','FCK-/Fußballfans'],
+    ['HUT-KLE-001','Kleiner Anglerhut ohne Druck','Anglerhut','nicht angegeben','Textil','klein','',7.99,'HooDPlaka67','Privatkunden'],
+    ['HUT-KLE-002','Kleiner Anglerhut mit Druck','Anglerhut','nicht angegeben','Textil / DTF','klein, 1 Motiv','',10.00,'HooDPlaka67','Privatkunden'],
+    ['HUT-KLE-003','Kleiner Anglerhut großer Druck','Anglerhut','nicht angegeben','Textil / DTF','klein, 2 Motive','',14.99,'HooDPlaka67','Privatkunden'],
+    ['HUT-GRO-001','Großer Anglerhut ohne Druck','Anglerhut','nicht angegeben','Textil','groß','',9.49,'HooDPlaka67','Privatkunden'],
+    ['HUT-GRO-002','Großer Anglerhut mit Druck','Anglerhut','nicht angegeben','Textil / DTF','groß, 1 Motiv','',11.50,'HooDPlaka67','Privatkunden'],
+    ['HUT-GRO-003','Großer Anglerhut großer Druck','Anglerhut','nicht angegeben','Textil / DTF','groß, 2 Motive','',16.49,'HooDPlaka67','Privatkunden']
+  ];
+  function stickerTemplates(){
+    const out=[];
+    Object.entries(stickerPrices).forEach(([format,mats])=>{
+      Object.entries(mats).forEach(([mat,rows])=>{
+        rows.forEach(([qty,price])=>{
+          out.push({
+            sku:`STK-${format.replaceAll(' ','').replaceAll(',','').replaceAll('x','X')}-${mat.slice(0,3).toUpperCase()}-${qty}`,
+            name:`${format} Sticker ${mat} ${qty} Stück`,
+            category:'Sticker',
+            supplier:'Vinyl, 110 µm',
+            material:mat,
+            size:format,
+            color:mat==='Transparent'?'Transparent':mat==='Weiß Matt'?'Weiß':'',
+            vk:price,
+            ek:0,
+            fees:0,
+            stock:0,
+            channel:'HooDPlaka67',
+            audience:'Privatkunden, gewerbliche Kleinabnehmer',
+            notes:`Templatepreis: ${qty} Stück = ${money(price)}. EK noch ergänzen.`,
+            template:true
+          });
+        });
+      });
+    });
+    return out;
+  }
+  const templates = [...baseProducts.map(r=>({sku:r[0],name:r[1],category:r[2],supplier:r[3],material:r[4],size:r[5],color:r[6],vk:r[7],ek:0,fees:0,stock:0,channel:r[8],audience:r[9],notes:'Templatepreis, Einkaufspreis noch ergänzen.',template:true})),...stickerTemplates()];
+  let products = load(); let editIndex = null; let filtered = products;
+  function $(id){return document.getElementById(id)} function money(n){return Number(n||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'})} function esc(s=''){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+  function load(){try{const raw=localStorage.getItem(STORE);const parsed=raw?JSON.parse(raw):null;return Array.isArray(parsed)&&parsed.length?parsed:templates}catch{return templates}} function save(){localStorage.setItem(STORE,JSON.stringify(products));$('savePing').style.color='var(--green)';setTimeout(()=>$('savePing').style.color='var(--muted)',700)}
+  function profit(p){return (+p.vk||0)-(+p.ek||0)-(+p.fees||0)} function margin(p){return p.vk?profit(p)/p.vk*100:0} function skuFor(cat){const prefix=(cat||'PRD').slice(0,3).toUpperCase().replace(/[^A-Z]/g,'X');let max=0;products.forEach(p=>{const m=String(p.sku||'').match(new RegExp(`^${prefix}-(\\d+)$`));if(m)max=Math.max(max,+m[1])});return `${prefix}-${String(max+1).padStart(4,'0')}`}
+  function fillSelect(id, values, first){$(id).innerHTML=`<option value="">${first}</option>`+values.map(v=>`<option>${esc(v)}</option>`).join('')} function unique(key){return [...new Set(products.map(p=>p[key]).filter(Boolean))].sort()}
+  function refreshFilters(){fillSelect('catFilter',unique('category'),'Alle Kategorien');fillSelect('supplierFilter',unique('supplier'),'Alle Hersteller');fillSelect('channelFilter',unique('channel'),'Alle Kanäle');$('f_category').innerHTML=categories.map(c=>`<option>${esc(c)}</option>`).join('');$('f_channel').innerHTML=channels.map(c=>`<option>${esc(c)}</option>`).join('')}
+  function applyFilters(){
+    const q=$('q').value.toLowerCase().trim();
+    const cat=$('catFilter').value;
+    const sup=$('supplierFilter').value;
+    const ch=$('channelFilter').value;
+    const stock=$('stockFilter').value;
+    filtered=products.filter(p=>{
+      const text=[p.sku,p.name,p.category,p.supplier,p.material,p.size,p.color,p.channel,p.audience,p.notes].join(' ').toLowerCase();
+      const stockMatch=!stock || (stock==='low' ? (+p.stock||0)<=3 : (+p.ek||0)===0);
+      return (!q||text.includes(q)) && (!cat||p.category===cat) && (!sup||p.supplier===sup) && (!ch||p.channel===ch) && stockMatch;
+    });
+    render();
+  }
+  function render(){const tb=$('tbody');tb.innerHTML='';if(!filtered.length){tb.innerHTML='<tr><td colspan="9" class="empty">Keine passenden Produkte gefunden.</td></tr>'}filtered.forEach(p=>{const idx=products.indexOf(p);const pr=profit(p);const tr=document.createElement('tr');tr.innerHTML=`<td><span class="sku">${esc(p.sku)}</span></td><td><strong>${esc(p.name)}</strong><div class="muted">${esc(p.audience||'')}</div></td><td>${esc(p.category)}</td><td>${esc(p.supplier)}</td><td>${esc([p.material,p.size,p.color].filter(Boolean).join(' · '))}</td><td class="price">${money(p.vk)}</td><td><span class="${pr>=0?'oktxt':'danger'}">${money(pr)}</span><div class="muted">${margin(p).toFixed(0)}%</div></td><td>${+p.stock||0}</td><td class="no-print"><button class="btn small" data-edit="${idx}">Bearbeiten</button></td>`;tb.appendChild(tr)});renderStats();refreshFilters()}
+  function renderStats(){const count=products.length,avg=count?products.reduce((s,p)=>s+(+p.vk||0),0)/count:0,stock=products.reduce((s,p)=>s+(+p.stock||0)*(+p.ek||0),0),miss=products.filter(p=>(+p.ek||0)===0).length;$('statCount').textContent=count;$('statAvg').textContent=money(avg);$('statStock').textContent=money(stock);$('statMissing').textContent=miss}
+  function renderInfo(){ $('brandInfo').innerHTML=Object.entries(brand).map(([k,v])=>`<div class="info-row"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join(''); $('audienceInfo').innerHTML=audiences.map(v=>`<span class="chip">${esc(v)}</span>`).join(''); $('missingInfo').innerHTML=missing.map(v=>`<span class="chip">${esc(v)}</span>`).join('') }
+  function renderPrices(){const format=$('priceFormat').value||Object.keys(stickerPrices)[0], mats=Object.keys(stickerPrices[format]); if(!$('priceMaterial').value||!mats.includes($('priceMaterial').value)) $('priceMaterial').value=mats[0]; const mat=$('priceMaterial').value; $('priceBody').innerHTML=stickerPrices[format][mat].map(([q,p])=>`<tr><td>${q} Stück</td><td>${money(p)}</td><td>${money(p/q)}</td></tr>`).join('')}
+  function openModal(i=null){editIndex=i;const p=i==null?{}:products[i];$('dlgTitle').textContent=i==null?'Neues Produkt':'Produkt bearbeiten';['name','sku','supplier','material','size','color','audience','notes'].forEach(k=>$('f_'+k).value=p[k]||'');$('f_category').value=p.category||'Sticker';$('f_channel').value=p.channel||'HooDPlaka67';$('f_vk').value=p.vk??'';$('f_ek').value=p.ek??'';$('f_fees').value=p.fees??'';$('f_stock').value=p.stock??'';$('deleteBtn').style.display=i==null?'none':'inline-block';$('dlg').showModal()}
+  function collect(){const cat=$('f_category').value;return {sku:$('f_sku').value.trim()||skuFor(cat),name:$('f_name').value.trim(),category:cat,supplier:$('f_supplier').value.trim(),material:$('f_material').value.trim(),size:$('f_size').value.trim(),color:$('f_color').value.trim(),channel:$('f_channel').value,vk:+$('f_vk').value||0,ek:+$('f_ek').value||0,fees:+$('f_fees').value||0,stock:+$('f_stock').value||0,audience:$('f_audience').value.trim(),notes:$('f_notes').value.trim(),updated:new Date().toISOString()}}
+  function download(name,text,type){const b=new Blob([text],{type});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),800)}
+  function csv(){const head=['SKU','Name','Kategorie','Hersteller','Material','Größe','Farbe','Kanal','VK','EK','Gebühren','Gewinn','Bestand','Zielgruppe','Notizen'];const rows=products.map(p=>[p.sku,p.name,p.category,p.supplier,p.material,p.size,p.color,p.channel,p.vk,p.ek,p.fees,profit(p).toFixed(2),p.stock,p.audience,p.notes]);const e=s=>/[;\n"]/.test(String(s??''))?`"${String(s??'').replaceAll('"','""')}"`:String(s??'');return [head,...rows].map(r=>r.map(e).join(';')).join('\n')}
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');['products','prices','brand'].forEach(v=>$(v+'View').classList.toggle('hidden',v!==b.dataset.view));});
+  ['q','catFilter','supplierFilter','channelFilter','stockFilter'].forEach(id=>$(id).addEventListener('input',applyFilters)); $('clear').onclick=()=>{$('q').value='';applyFilters()}; $('add').onclick=()=>openModal(); $('closeDlg').onclick=()=>$('dlg').close(); $('tbody').onclick=e=>{const b=e.target.closest('[data-edit]');if(b)openModal(+b.dataset.edit)}; $('saveBtn').onclick=()=>{const p=collect(); if(editIndex==null)products.unshift(p);else products[editIndex]=p; save(); applyFilters(); $('dlg').close()}; $('deleteBtn').onclick=()=>{if(editIndex!=null&&confirm('Produkt wirklich löschen?')){products.splice(editIndex,1);save();applyFilters();$('dlg').close()}}; $('dupBtn').onclick=()=>{const p=collect();p.sku=skuFor(p.category);products.unshift(p);save();applyFilters();$('dlg').close()}; $('backup').onclick=()=>download('hp67-produkte-backup.json',JSON.stringify({version:2,brand,exported:new Date().toISOString(),products},null,2),'application/json'); $('csv').onclick=()=>download('hp67-produkte.csv',csv(),'text/csv;charset=utf-8'); $('restore').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{const f=i.files[0];if(!f)return;const o=JSON.parse(await f.text());products=Array.isArray(o.products)?o.products:Array.isArray(o.items)?o.items:Array.isArray(o)?o:products;save();applyFilters()};i.click()}; $('resetTemplates').onclick=()=>{if(confirm('Templates neu laden? Deine aktuelle Liste wird ersetzt. Vorher Backup exportieren, falls du Änderungen behalten willst.')){products=templates;save();applyFilters()}};
+  $('priceFormat').innerHTML=Object.keys(stickerPrices).map(f=>`<option>${esc(f)}</option>`).join(''); $('priceMaterial').innerHTML=['Glossy','Transparent','Holographic','Weiß Matt'].map(m=>`<option>${m}</option>`).join(''); $('priceFormat').onchange=renderPrices; $('priceMaterial').onchange=renderPrices;
+  refreshFilters(); renderInfo(); renderPrices(); applyFilters();
+  </script>
+  <script src="../hp67-data-tools.js?v=data-tools-20260627"></script>
+</body>
+</html>
+
+

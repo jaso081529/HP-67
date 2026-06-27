@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0d0d12">
+  <title>HP67 Cockpit</title>
+  <link rel="stylesheet" href="styles.css?v=cockpit-20260627">
+  <link rel="stylesheet" href="../hp67-suite-theme.css?v=theme-20260624">
+  <link rel="stylesheet" href="../hp67-data-tools.css?v=data-tools-20260627">
+</head>
+<body>
+  <main class="cockpit">
+    <section class="toolbar no-print">
+      <div class="search-wrap">
+        <label for="globalSearch">Alles durchsuchen</label>
+        <input id="globalSearch" type="search" placeholder="Kunde, Auftrag, Rechnung, Produkt ..." autocomplete="off">
+      </div>
+      <div class="toolbar-actions">
+        <button id="refreshButton" type="button">Aktualisieren</button>
+        <button id="reportButton" type="button">Tagesbericht CSV</button>
+        <button id="processDocButton" type="button">Verfahrensdoku</button>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Geschäftsübersicht">
+      <article class="stat danger"><span>Heute / überfällig</span><strong id="statUrgent">0</strong><small>Aufträge und Rechnungen</small></article>
+      <article class="stat"><span>Offene Aufträge</span><strong id="statOrders">0</strong><small id="statOrdersValue">0,00 €</small></article>
+      <article class="stat warning"><span>Offene Rechnungen</span><strong id="statInvoices">0</strong><small id="statInvoicesValue">0,00 €</small></article>
+      <article class="stat success"><span>Monatsgewinn</span><strong id="statProfit">0,00 €</strong><small>Einnahmen minus Ausgaben</small></article>
+      <article class="stat"><span>Kunden</span><strong id="statCustomers">0</strong><small>Gemeinsame Kundenliste</small></article>
+      <article class="stat warning"><span>Lagerwarnungen</span><strong id="statStock">0</strong><small>Niedrig oder EK fehlt</small></article>
+    </section>
+
+    <section class="layout">
+      <article class="panel priority-panel">
+        <div class="panel-head">
+          <div><h2>Heute wichtig</h2><p>Automatisch aus Aufträgen, Rechnungen, Lager, Belegen und Backups.</p></div>
+          <span class="count" id="alertCount">0</span>
+        </div>
+        <div class="alert-list" id="alertList"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div><h2>Eigene Aufgaben</h2><p>Kurze Aufgaben mit Termin und direkter Modul-Verknüpfung.</p></div>
+          <button class="small-button no-print" id="newTaskButton" type="button">Neue Aufgabe</button>
+        </div>
+        <div class="task-form hidden no-print" id="taskForm">
+          <input id="taskText" placeholder="Was muss erledigt werden?">
+          <input id="taskDue" type="date">
+          <select id="taskPriority">
+            <option value="Hoch">Hoch</option>
+            <option value="Normal" selected>Normal</option>
+            <option value="Niedrig">Niedrig</option>
+          </select>
+          <select id="taskModule">
+            <option value="orders">Aufträge</option>
+            <option value="invoices">Rechnungen</option>
+            <option value="accounting">Buchhaltung</option>
+            <option value="taxoffice">Finanzamt</option>
+            <option value="products">Produkte</option>
+            <option value="customers">Kunden</option>
+            <option value="flyers">Flyer</option>
+          </select>
+          <button id="saveTaskButton" type="button">Speichern</button>
+        </div>
+        <div class="task-list" id="taskList"></div>
+      </article>
+    </section>
+
+    <section class="layout lower-layout">
+      <article class="panel">
+        <div class="panel-head"><div><h2>Globale Suche</h2><p>Ergebnisse aus Kunden, Aufträgen, Rechnungen und Produkten.</p></div></div>
+        <div class="search-results" id="searchResults"><div class="empty">Suchbegriff oben eingeben.</div></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head"><div><h2>Rechnungs- und Datencheck</h2><p>Arbeitsprüfung anhand der aktuell gespeicherten Daten.</p></div></div>
+        <div class="check-list" id="readinessList"></div>
+        <div class="notice">
+          Diese lokale App hilft bei Organisation und Export. Sie ist ohne externes unveränderbares Archiv nicht automatisch GoBD-konform.
+        </div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2>Datenschutz und Aufbewahrung</h2><p>Lokale Datensicherheit und organisatorische Vorbereitung.</p></div>
+      </div>
+      <div class="action-grid no-print">
+        <button id="persistentStorageButton" type="button">Lokalen Speicher schützen</button>
+        <button id="openInvoicesButton" type="button">Rechnungen prüfen</button>
+        <button id="openTaxButton" type="button">Fehlende Belege prüfen</button>
+        <button id="openDataButton" type="button">Suite Backup öffnen</button>
+      </div>
+      <p class="storage-status" id="storageStatus"></p>
+    </section>
+  </main>
+
+  <dialog id="messageDialog">
+    <div class="dialog-box">
+      <h3 id="messageTitle">Hinweis</h3>
+      <p id="messageText"></p>
+      <button id="messageClose" type="button">Schliessen</button>
+    </div>
+  </dialog>
+
+  <script src="app.js?v=cockpit-20260627"></script>
+  <script src="../hp67-data-tools.js?v=data-tools-20260627"></script>
+</body>
+</html>

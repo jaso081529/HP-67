@@ -1,0 +1,12 @@
+ELSTER Schritt-für-Schritt für HooDPlaka67 Kleinunternehmer
+
+1. Mein ELSTER öffnen und mit Zertifikatsdatei einloggen.
+2. Steuerjahr auswählen, z. B. 2025.
+3. Einkommensteuererklärung starten.
+4. Anlagen prüfen: Hauptvordruck, Anlage G, Anlage EÜR, ggf. Vorsorgeaufwand.
+5. Anlage G: Gewinn/Verlust aus dem Gewerbe aus der EÜR übernehmen.
+6. Anlage EÜR: Einnahmen und Ausgaben eintragen. Kleinunternehmer erfassen Ausgaben grundsätzlich brutto.
+7. Belege normalerweise nicht direkt mitsenden. Nur hochladen/verknüpfen oder nachreichen, wenn ELSTER/Finanzamt es verlangt.
+8. Plausibilitätsprüfung ausführen.
+9. Erklärung senden.
+10. Übermittlungsprotokoll als PDF speichern in 04_ELSTER/Protokolle.
